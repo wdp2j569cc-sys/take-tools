@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시험 도구</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시험 도구">
+<meta name="theme-color" content="#0a7c73">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { color-scheme: light dark; --bg:#f1f4f6; --panel:#fff; --ink:#0d1b24; --muted:#6a7983; --line:#e2e8ec; --accent:#0a7c73; --ok:#1f8a4c; --warn:#b26b00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1418; --panel:#172126; --ink:#e8eef1; --muted:#93a3ad; --line:#26333a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+         padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0); }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  a.tool { display:flex; gap:14px; align-items:center; min-height:72px; padding:14px 16px; margin:0 0 10px; background:var(--panel); border:1px solid var(--line);
+           border-radius:14px; color:inherit; text-decoration:none; }
+  a.tool:active { transform: scale(.99); }
+  .ic { flex:none; width:44px; height:44px; border-radius:11px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:22px; }
+  .t { font-weight:600; font-size:17px; }
+  .d { color:var(--muted); font-size:13px; }
+  .off { opacity:.6; pointer-events:none; }
+  #st { font-size:13px; margin:14px 0 6px; padding:10px 12px; border-radius:10px; background:var(--panel); border:1px solid var(--line); }
+  #st.ok { border-color: var(--ok); } #st.warn { border-color: var(--warn); }
+  details { margin-top:14px; font-size:14px; color:var(--muted); } summary { cursor:pointer; color:var(--ink); min-height:44px; display:flex; align-items:center; }
+  ul { padding-left: 20px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>시험 도구</h1>
+  <p class="sub">현장 계산 도구 모음. 한 번 열어 두면 인터넷 없이도 열립니다.</p>
+
+  <a class="tool" data-app="flight-wind" href="flight-wind/"><span class="ic" aria-hidden="true">✈</span><span><span class="t">비행시험 바람</span><br><span class="d">요약 · 상층풍 · 이착륙 한 화면 (Scriptable 없이)</span></span></a>
+  <a class="tool" data-app="upper-wind" href="upper-wind/"><span class="ic" aria-hidden="true">≋</span><span><span class="t">상층 기온·바람</span><br><span class="d">목표 고도 바람·기온, 시험 구간 지면속도 (예보 받기는 인터넷 필요)</span></span></a>
+  <a class="tool" data-app="rwy-decision" href="rwy-decision/"><span class="ic" aria-hidden="true">⇅</span><span><span class="t">이/착륙 방향 결정</span><br><span class="d">관제 바람 → 정풍·측풍·배풍, 한계 판정</span></span></a>
+  <div class="tool off" aria-disabled="true" style="display:flex;gap:14px;align-items:center;min-height:72px;padding:14px 16px;background:var(--panel);border:1px dashed var(--line);border-radius:14px"><span class="ic" aria-hidden="true" style="background:var(--muted)">↗</span><span><span class="t">이륙거리 예측</span><br><span class="d">웹판 준비 중 · 지금은 파이썬/MATLAB판 사용</span></span></div>
+
+  <div id="st" role="status">오프라인 준비 상태 확인 중…</div>
+
+  <details>
+    <summary>사용 안내</summary>
+    <ul>
+      <li>iPhone Safari에서 이 주소를 열고 공유 → <b>홈 화면에 추가</b>. 각 도구 화면에서도 따로 추가할 수 있습니다.</li>
+      <li>현장 가기 전, 인터넷이 될 때 이 화면을 한 번 열어 두세요. 아래 상태가 "오프라인 준비됨"이면 비행기 모드에서도 열립니다.</li>
+      <li>입력한 자료는 <b>이 기기의 브라우저</b>에만 저장됩니다. 서버로 보내지 않습니다. 다른 기기와 공유하려면 각 도구의 백업·CSV 기능을 쓰세요.</li>
+      <li>바람 성분은 모든 도구에서 같은 식(정풍 = V·cos θ, 측풍 = V·sin θ, 오른쪽에서 부는 바람 +)과 같은 단위(m/s)를 씁니다.</li>
+      <li>계산은 참고용입니다. 시험 가부와 비행 안전 판단은 시험 책임자와 운용 절차를 따르세요.</li>
+    </ul>
+  </details>
+  <p class="sub" style="margin-top:14px" id="ver"></p>
+</main>
+<script>
+(function () {
+  var st = document.getElementById('st');
+  function show(t, c) { st.textContent = t; st.className = c || ''; }
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) { show('이 브라우저(또는 로컬 파일)에서는 오프라인 저장을 쓸 수 없습니다.', 'warn'); return; }
+  navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+    function ask() { if (reg.active) reg.active.postMessage('status'); }
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type !== 'status') return;
+      document.getElementById('ver').textContent = '버전 ' + d.version;
+      if (d.missing.length) show('오프라인 준비 중… (' + (d.total - d.missing.length) + '/' + d.total + ') 인터넷이 될 때 잠시 열어 두세요.', 'warn');
+      else show('✓ 오프라인 준비됨 · 파일 ' + d.total + '개 저장', 'ok');
+    });
+    ask(); setTimeout(ask, 1500); setTimeout(ask, 5000);
+  }).catch(function (e) { show('오프라인 저장 등록 실패: ' + e.message, 'warn'); });
+})();
+</script>
+</body>
+</html>
