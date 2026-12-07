@@ -1,6 +1,6 @@
 // 오프라인 캐시 : 도구 페이지와 아이콘을 저장해 두고, 인터넷이 되면 새 판으로 바꿉니다.
-// a2c19241460f · ["./", "upper-wind/", "rwy-decision/", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
-const VERSION = 'a2c19241460f';
+// e78931e72062 · ["./", "upper-wind/", "rwy-decision/", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
+const VERSION = 'e78931e72062';
 const FILES = ["./", "upper-wind/", "rwy-decision/", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 const CACHE = 'test-tools-' + VERSION;
 
