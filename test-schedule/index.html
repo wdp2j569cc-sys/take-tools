@@ -528,9 +528,15 @@
   #rptProg td.r { white-space: nowrap; }
   #rptProg .rbar { min-width: 120px; }
   #rptAvsProg .tbar { min-width: 150px; margin: 3px 0; }
-  .rlist { margin: 2px 0; padding-left: 18px; }
-  .rlist li { margin: 2px 0; }
-  .rlist li.none { color: var(--sub); list-style: none; margin-left: -18px; }
+  .rlist { margin: 2px 0 2px 1em; padding-left: 2em; list-style: none; counter-reset: rl; }          /* 둘째 단계는 한 단계 들여 씀 */
+  .rlist li { margin: 2px 0; text-indent: -2em; }
+  .rlist li:not(.none)::before { counter-increment: rl; content: counter(rl, hangul) ". "; display: inline-block; width: 2em; text-indent: 0; }          /* 항목 기호 가. 나. 다. */
+  .rlist li.none { color: var(--sub); text-indent: 0; margin-left: -2em; }
+  .rcard ul { list-style: none; counter-reset: ri; padding-left: 2.2em; }
+  .rcard ul li { text-indent: -2.2em; }
+  .rcard ul li::before { counter-increment: ri; content: counter(ri) ") "; display: inline-block; width: 2.2em; text-indent: 0; }          /* 셋째 단계 1) 2) 3) */
+  .rh .rno { font-weight: 700; }
+  #rptBody .docend { margin: 10px 0 0; font-weight: 700; }
   .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
   .badge.b0, .badge.r2 { background: var(--off); color: var(--sub); }                  /* 미수행 */
   .badge.b1, .badge.r1 { background: var(--warn-bg); color: var(--warn); }             /* 진행중 · 일부 수행 */
@@ -782,6 +788,7 @@
   #cardPrint .info tr.verdict.v-ok td { background: #e9f6ee; color: #0f6a3c; } #cardPrint .info tr.verdict.v-warn td { background: #fff4dc; color: #8a5a00; } #cardPrint .info tr.verdict.v-bad td { background: #fde8e5; color: #b3261e; }
   #cardPrint .chead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 6px; padding: 0 0 5px; border-bottom: 2.5px solid var(--pn); }          /* 머리 : 제목 왼쪽, 결재란 오른쪽 */
   #cardPrint .chead h1 { margin: 0; padding: 0; border: 0; font-size: 22px; letter-spacing: .04em; }
+  #cardPrint .docend { margin: 6px 0 0; font-weight: 700; }          /* 공문서 끝 표시 */
   #cardPrint .csub { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--pi); }
   #cardPrint .sign, .rsign { border-collapse: collapse; background: #fff; }
   #cardPrint .sign th, #cardPrint .sign td, .rsign th, .rsign td { width: 66px; border: 1px solid var(--pn); padding: 2px 4px; text-align: center; font-size: 11.5px; }
@@ -1269,14 +1276,12 @@
     body[data-sg="rpt"] .grp[data-g="rpt"] { margin: 0; padding: 0; background: none; }
     body[data-sg="rpt"] .rpt-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 6px; padding: 0 0 5px; border-bottom: 2.5px solid var(--pn); }
     body[data-sg="rpt"] .rpt-top .rsign { display: table; }
-    body[data-sg="rpt"] #rptBody { counter-reset: rs; }
     body[data-sg="rpt"] .rpt-top .sec { margin: 0; padding: 0; border: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--pn); }
     body[data-sg="rpt"] #rpSub { display: none; }
     body[data-sg="rpt"] .pmark:empty { display: none; }
     body[data-sg="rpt"] #rptDoc { margin: 0; }
     body[data-sg="rpt"] h3.rh3 { margin: 9px 0 5px; font-size: 15px; font-weight: 800; letter-spacing: -.005em; color: var(--pn); }
-    body[data-sg="rpt"] h3.rh3 { counter-increment: rs; padding-left: 7px; border-left: 4px solid var(--pn); }
-    body[data-sg="rpt"] h3.rh3::before { content: counter(rs) ". "; }
+    body[data-sg="rpt"] h3.rh3 { padding-left: 7px; border-left: 4px solid var(--pn); }
     body[data-sg="rpt"] .tbl { width: 100%; margin-bottom: 9px; border-collapse: collapse; background: #fff; border: 1.2px solid var(--pn); }
     body[data-sg="rpt"] .tbl th, body[data-sg="rpt"] .tbl td { padding: 4px 9px; border: .75px solid var(--pl); font-size: 13px; vertical-align: middle; }
     body[data-sg="rpt"] .tbl th { background: var(--pn); color: #fff; border-color: #fff; font-weight: 700; text-align: center; letter-spacing: .02em; }
@@ -1423,7 +1428,7 @@
 
 <div id="statsView" class="only-stats">
   <div class="bar no-print">
-    <label class="f">보기 <select id="sBy" aria-label="집계 보기" title="보고서 : 시험 다음날 상사 보고용 한 장. AVS별 · 사업별 현황 : 카드 · 그래프 · 표를 자세히"><option value="rpt">보고서</option><option value="avs">AVS별 현황</option><option value="biz">사업별 현황</option></select></label>
+    <label class="f">보기 <select id="sBy" aria-label="집계 보기" title="보고서: 시험 다음날 상사 보고용 한 장. AVS별 · 사업별 현황: 카드 · 그래프 · 표를 자세히"><option value="rpt">보고서</option><option value="avs">AVS별 현황</option><option value="biz">사업별 현황</option></select></label>
     <label class="f">대상 <select id="sScope" aria-label="집계 대상 (사업 · AVS)" title="사업 하나 또는 AVS 하나만 골라, 그 범위의 보고서 · 카드 · 그래프 · 표만 봅니다" data-dyn></select></label>
     <label class="f rpt-hide">단위 <select id="fUnit"><option value="w">주별</option><option value="m" selected>월별</option><option value="y">연별</option></select></label>
     <label class="f rpt-hide" id="fYearWrap">연도 <select id="fYear" data-dyn></select></label>
@@ -1436,9 +1441,9 @@
     <div class="rpt-top"><div><h2 id="rpTitle" class="sec">시험 결과 보고</h2><span id="rpSub" class="hint" data-dyn></span></div><table class="rsign print-only" id="rptSign"><tr><th class="sg-l" rowspan="3">결재</th><th>작성</th><th>검토</th><th>승인</th></tr><tr><td class="sg-n" id="rptBy" data-dyn></td><td class="sg-n"></td><td class="sg-n"></td></tr><tr><td class="sg-d"></td><td class="sg-d"></td><td class="sg-d"></td></tr></table></div>
     <div id="rptDoc" class="print-only" data-dyn></div>
     <div class="rpt-ctl no-print">
-      <label class="f">시험일 <input id="rpFrom" type="date" min="2000-01-01" max="2100-12-31" aria-label="시험일 시작"> ~ <input id="rpTo" type="date" min="2000-01-01" max="2100-12-31" aria-label="시험일 끝"></label>
+      <label class="f">시험일 <input id="rpFrom" type="date" min="2000-01-01" max="2100-12-31" aria-label="시험일 시작">~<input id="rpTo" type="date" min="2000-01-01" max="2100-12-31" aria-label="시험일 끝"></label>
       <button id="rpLast" type="button" class="sm" aria-pressed="false" title="결과가 있는 가장 최근 시험일로">최근 시험일</button>
-      <button id="rpWeek" type="button" class="sm" aria-pressed="false" title="이번 주(일요일 ~ 토요일)">이번 주</button>
+      <button id="rpWeek" type="button" class="sm" aria-pressed="false" title="이번 주(일요일~토요일)">이번 주</button>
       <button id="rpMonth" type="button" class="sm" aria-pressed="false" title="이번 달 한 달">이번 달</button>
       <button id="rpCal" type="button" class="sm" aria-pressed="false" data-dyn title="일정 탭 달력이 보여 주는 기간 (주간 보기는 그 주, 그 밖의 보기는 그 달)">달력의 달</button>
       <span class="spacer"></span>
@@ -1478,7 +1483,7 @@
   </div>
   <div class="grp" data-g="avs">
     <h2 id="pilotTitle" class="sec" data-dyn></h2>
-    <p class="hint">위의 대상 고르기와 상관없이 모든 조종사. PPC = 주 조종사, SPC = 부 조종사, 점검 = 임무 시작 ~ 이륙. 총 비행 · 마지막 비행일은 기간과 상관없이 전체. 줄을 누르면 회차 목록</p>
+    <p class="hint">위의 대상 고르기와 상관없이 모든 조종사. PPC = 주 조종사, SPC = 부 조종사, 점검 = 임무 시작~이륙. 총 비행 · 마지막 비행일은 기간과 상관없이 전체. 줄을 누르면 회차 목록</p>
     <div class="scroll"><table id="pilotTbl" class="tbl" data-dyn></table></div>
   </div>
   <div class="grp" data-g="avs biz">
@@ -1512,7 +1517,7 @@
     <summary>이전 기록(2010년~)을 한꺼번에 넣으려면</summary>
     <div>
       [양식 내려받기]로 받은 <b>엑셀 파일(.xlsx)</b>에 첫 줄 열 이름 아래로 적고 그대로 저장해 [이전 기록 불러오기]로 넣습니다 (CSV도 됩니다). 지금 있는 일정은 그대로 두고 더해집니다.<br>
-      · 꼭 필요한 열: <b>AVS</b><span id="csvHelpAc">(예전 파일의 "호기" 열 이름도 됩니다)</span>, <b>시험종류</b>(지상 · 활주 · 비행), <b>날짜</b>(예: 2012-05-10)<br>
+      · 꼭 필요한 열: <b>AVS</b><span id="csvHelpAc">(예전 파일의 "호기" 열 이름도 됩니다)</span>, <b>시험종류</b>(지상 · 활주 · 비행), <b>날짜</b>(예: <span data-raw>2012-05-10</span>)<br>
       · 있으면 쓰는 열: 시작, 종료, 상태(계획 · 완료 · 연기 · 취소), 회차, 메모<br>
       · 그 밖의 열(예: 이륙중량(kg), 착륙중량(kg), 최대고도(ft))은 시험 결과 열로 들어가고, 없는 열은 새로 만들어집니다.<br>
       · 시작 시간을 모르면 비워 두세요. 상태를 비워 두면 결과(이착륙 시각 · 중량 등)가 있는 줄은 '완료', 없는 줄은 '계획'으로 들어갑니다.<br>
@@ -1548,7 +1553,7 @@
     <button id="wxPush" type="button" class="primary" title="이 화면의 이 · 착륙 권장 RWY · 정풍 · 측풍과 고친 시각을 연결한 회차의 계획에 적습니다">판정을 회차에 넣기</button>
     <span id="wxLinkMsg" class="hint" data-dyn></span>
   </div>
-  <ol class="wxsteps"><li><b>시험회차</b>를 고르면 그 회차의 날짜 · 이륙 · 착륙 시각 · 시험 고도가 아래 <b>[요약]</b>에 들어갑니다.</li><li>[요약]의 <b>이륙 · 착륙</b> 칸이 그 시각의 바람으로 본 판정입니다 : <span class="wxchip ok">가능</span> 바람이 한계 안 · <span class="wxchip warn">주의</span> 한계에 가까움 · <span class="wxchip bad">불가</span> 한계를 넘음.</li><li><b>[판정을 회차에 넣기]</b>를 누르면 같은 판정이 일정 창과 시험회차 표의 <b>이착륙 예보 판정</b>에 저장됩니다.</li></ol>
+  <ol class="wxsteps"><li><b>시험회차</b>를 고르면 그 회차의 날짜 · 이륙 · 착륙 시각 · 시험 고도가 아래 <b>[요약]</b>에 들어갑니다.</li><li>[요약]의 <b>이륙 · 착륙</b> 칸이 그 시각의 바람으로 본 판정입니다: <span class="wxchip ok">가능</span> 바람이 한계 안 · <span class="wxchip warn">주의</span> 한계에 가까움 · <span class="wxchip bad">불가</span> 한계를 넘음.</li><li><b>[판정을 회차에 넣기]</b>를 누르면 같은 판정이 일정 창과 시험회차 표의 <b>이착륙 예보 판정</b>에 저장됩니다.</li></ol>
   <p id="wxNote" class="tabnote" role="status" data-dyn hidden></p>
   <div id="wxFwx" class="fwx" role="status" data-dyn hidden></div>
   <div id="wxBox" data-dyn></div>
@@ -1567,7 +1572,7 @@
           <div class="row"><label for="evType" class="req">시험종류</label><select id="evType" data-dyn></select></div>
           <div class="row"><label for="evBiz">사업</label><select id="evBiz" data-dyn title="이 회차의 사업 (시험번호의 B 자리). 고르지 않으면 AVS 소속 사업"></select></div>
           <div class="row"><label for="evNo" class="req">회차 번호</label><div class="times"># <input id="evNo" type="number" min="1" step="1" style="width:90px"></div></div>
-          <div class="row"><span>시험번호</span><div class="times"><b id="evTestNo" class="tno" data-dyn title="시험번호 AABE-CCC-DDD : AA 종류(GT 지상 · HT 활주 · FT 비행) · B 사업 · E AVS 번호 - CCC 회차(CASE) 번호 - DDD 수행 번호 (엔진런 없이 연기 · 취소 C1, C2 … / 엔진런을 한 시도 01, 02 …)"></b> <button type="button" id="evTnFree" class="mini" hidden title="고정한 시험번호를 풀고 AVS · 종류 · 회차 번호를 고칩니다 (저장하면 새 번호로 다시 고정)">고정 해제</button></div></div>
+          <div class="row"><span>시험번호</span><div class="times"><b id="evTestNo" class="tno" data-dyn title="시험번호 AABE-CCC-DDD: AA 종류(GT 지상 · HT 활주 · FT 비행) · B 사업 · E AVS 번호 - CCC 회차(CASE) 번호 - DDD 수행 번호 (엔진런 없이 연기 · 취소 C1, C2 … / 엔진런을 한 시도 01, 02 …)"></b> <button type="button" id="evTnFree" class="mini" hidden title="고정한 시험번호를 풀고 AVS · 종류 · 회차 번호를 고칩니다 (저장하면 새 번호로 다시 고정)">고정 해제</button></div></div>
           <div class="row"><span id="evStatusLbl">상태</span>
             <div><div class="seg" id="evStatusSeg" role="group" aria-labelledby="evStatusLbl" data-dyn></div>
               <select id="evStatus" aria-labelledby="evStatusLbl" data-dyn hidden></select></div></div>
@@ -1582,7 +1587,7 @@
           <div class="row"><label for="evDate" class="req">날짜</label>
             <div class="times"><input id="evDate" type="date" min="2000-01-01" max="2100-12-31" required><span id="evDateHint" class="hint" data-dyn></span></div></div>
           <div class="row"><label for="evStart">계획 시간</label>
-            <div class="times"><input id="evStart" class="tm" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" title="시작 시간 · 24시간제 (예 09:30 · 22:00), 모르면 비워 둠" aria-label="시작 시간"> ~ <input id="evEnd" class="tm" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" title="종료 시간(선택) : 시작보다 이르면 다음 날 종료" aria-label="종료 시간"><span id="evTimeHint" class="hint" data-dyn></span></div></div>
+            <div class="times"><input id="evStart" class="tm" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" title="시작 시간 · 24시간제 (예 09:30 · 22:00), 모르면 비워 둠" aria-label="시작 시간">~<input id="evEnd" class="tm" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" title="종료 시간(선택): 시작보다 이르면 다음 날 종료" aria-label="종료 시간"><span id="evTimeHint" class="hint" data-dyn></span></div></div>
           <div class="row"><label for="evP_brief">브리핑</label><input id="evP_brief" data-plan="brief" type="text" maxlength="120" placeholder="시각 · 장소 (예 07:30 시험통제실)"></div>
           <div class="row" id="evRepRow"><label for="evDays">연속 일수</label>
             <div class="times"><input id="evDays" type="number" min="1" max="31" value="1" style="width:70px"> 일
@@ -1709,7 +1714,7 @@
     <div class="scroll"><table id="resCrew" class="tbl" data-dyn></table></div>
   </details>
   <div class="scroll" id="resItemsWrap" style="max-height:40vh"><div id="resProg" role="status" aria-live="polite" data-dyn></div><table id="resTbl" class="tbl" style="width:100%" data-dyn></table></div>
-  <div id="resKeys" class="hint">키보드 : ↑↓ 항목 이동 · 1 완료 · 2 일부 · 3 미수행 · 4 재수행 · Y 충족 · N 미충족 · 0 판정 안 함 · ⌘S(Ctrl+S) 저장</div>
+  <div id="resKeys" class="hint">키보드: ↑↓ 항목 이동 · 1 완료 · 2 일부 · 3 미수행 · 4 재수행 · Y 충족 · N 미충족 · 0 판정 안 함 · ⌘S(Ctrl+S) 저장</div>
   <details class="sec2" id="resAttBox" open>
     <summary>붙임 (스캔 · 디브리핑 시트 · 절차 수행본)</summary>
     <div id="resAtt" data-dyn></div>
@@ -1761,8 +1766,8 @@
   <h2 id="acTitle">시험장비 관리</h2>
   <details class="help">
     <summary>도움말</summary>
-    <p class="hint"><b>AVS</b> : 시간은 시간(h) 단위로 넣습니다(예: 12.5). <b>기존 누적</b> = 이 프로그램을 쓰기 전까지의 비행시간, <b>점검 주기</b> = 정비 점검 간격(비행시간), <b>직전 점검</b> = 마지막 점검을 한 때의 누적 비행시간. 점검 주기를 넣으면 [집계] 화면에서 다음 점검까지 남은 시간을 알려 줍니다. <b>사업</b>(C 차군 · A A5 · X 양산)은 [집계]의 사업별 현황과 시험번호의 B 자리에 쓰이고, 시험번호의 AVS 번호(E)는 AVS 이름의 숫자입니다. <b>기체번호</b>(tail)는 flight 번호(<b>기체번호-F113</b>)의 앞부분이고 비우면 AVS 이름을 씁니다. <b>시작 이륙횟수</b> = 이 프로그램을 쓰기 전까지 그 기체의 누적 이륙 횟수(첫 비행은 이 값 + 1번). flight 번호는 결과를 저장할 때 이륙한 비행에만 붙고 그 뒤로는 바뀌지 않습니다.</p>
-    <p class="hint"><b>시험장비</b> : 기준은 AVS이고, 시험회차의 <b>시험형상</b>에는 AVS에 더해 그 회차에 쓴 장비와 번호를 적습니다. 이름 앞부분이 같은 장비(LCS · LCS-G1/GDT · LCS-GST)는 한 구역에 모입니다. 장비마다 번호(호수 · 일련번호)를 쉼표로 구분해 등록해 두면 시험회차에서 골라 쓰고, 새 번호는 시험회차에 적을 때 자동으로 등록됩니다.</p>
+    <p class="hint"><b>AVS</b>: 시간은 시간(h) 단위로 넣습니다(예: 12.5). <b>기존 누적</b> = 이 프로그램을 쓰기 전까지의 비행시간, <b>점검 주기</b> = 정비 점검 간격(비행시간), <b>직전 점검</b> = 마지막 점검을 한 때의 누적 비행시간. 점검 주기를 넣으면 [집계] 화면에서 다음 점검까지 남은 시간을 알려 줍니다. <b>사업</b>(C 차군 · A A5 · X 양산)은 [집계]의 사업별 현황과 시험번호의 B 자리에 쓰이고, 시험번호의 AVS 번호(E)는 AVS 이름의 숫자입니다. <b>기체번호</b>(tail)는 flight 번호(<b>기체번호-F113</b>)의 앞부분이고 비우면 AVS 이름을 씁니다. <b>시작 이륙횟수</b> = 이 프로그램을 쓰기 전까지 그 기체의 누적 이륙 횟수(첫 비행은 이 값 + 1번). flight 번호는 결과를 저장할 때 이륙한 비행에만 붙고 그 뒤로는 바뀌지 않습니다.</p>
+    <p class="hint"><b>시험장비</b>: 기준은 AVS이고, 시험회차의 <b>시험형상</b>에는 AVS에 더해 그 회차에 쓴 장비와 번호를 적습니다. 이름 앞부분이 같은 장비(LCS · LCS-G1/GDT · LCS-GST)는 한 구역에 모입니다. 장비마다 번호(호수 · 일련번호)를 쉼표로 구분해 등록해 두면 시험회차에서 골라 쓰고, 새 번호는 시험회차에 적을 때 자동으로 등록됩니다.</p>
   </details>
   <section id="avsBox" class="eqsec">
     <h3 class="eqsec-h"><span class="nm">AVS</span><span class="hint">비행체</span><span class="cnt" id="avsCnt" data-dyn></span></h3>
@@ -1776,7 +1781,7 @@
       <label>측풍 한계 (m/s) <input id="limXw" type="number" min="0" step="0.1" placeholder="비우면 판정 안 함"></label>
       <label>배풍 한계 (m/s) <input id="limTw" type="number" min="0" step="0.1" placeholder="비우면 판정 안 함"></label>
       <label>자편차 (°) <span style="display:flex;gap:4px"><input id="magVar" type="number" min="0" max="30" step="0.1" placeholder="예: 8" style="flex:1"><select id="magVarEW"><option value="W">서편 W</option><option value="E">동편 E</option></select></span></label>
-      <label>겹침 검사 <select id="clashScope" aria-label="겹침 검사 범위" title="일정을 넣거나 옮길 때 시간이 겹치는지 보는 범위입니다. 모든 AVS : 다른 AVS와 같은 시간이어도 막습니다(한 번에 시험 하나). 같은 AVS만 : 같은 AVS(대표 · 동반)끼리 겹칠 때만 막고, 다른 AVS의 동시 시험은 허용합니다."><option value="all">모든 AVS</option><option value="avs">같은 AVS만</option></select></label>
+      <label>겹침 검사 <select id="clashScope" aria-label="겹침 검사 범위" title="일정을 넣거나 옮길 때 시간이 겹치는지 보는 범위입니다. 모든 AVS: 다른 AVS와 같은 시간이어도 막습니다(한 번에 시험 하나). 같은 AVS만: 같은 AVS(대표 · 동반)끼리 겹칠 때만 막고, 다른 AVS의 동시 시험은 허용합니다."><option value="all">모든 AVS</option><option value="avs">같은 AVS만</option></select></label>
       <label title="켜면 이 프로그램이 바깥으로 보내는 요청(기상 탭의 예보 · 관측 받기)을 모두 막습니다. 사내망 · 격리 PC용. 받아 둔 기상 자료와 일정 기능은 그대로 씁니다."><input id="noNet" type="checkbox"> 외부 통신 끔</label>
     </div>
     <div class="fwxset" id="fwxSet">
@@ -1786,7 +1791,7 @@
         <button type="button" id="fwxOn">연결</button><button type="button" id="fwxOff">연결 해제</button></div>
       <p class="hint" style="margin:4px 0 0">기상판정 도우미가 매시간 올리는 <b>잠긴 판정 요약(wx.json)</b>을 읽어 시험회차 창 · 기상 탭에 GO / 조건부 / NO-GO 를 함께 보여 줍니다. 비밀번호는 이 기기에 남기지 않고 풀 수 있는 열쇠만 남깁니다 (백업 · 배포본에는 들어가지 않음). [외부 통신 끔]을 켜면 받지 않습니다.</p>
     </div>
-    <p class="hint" style="margin:6px 0 0">겹침 검사 : 일정을 넣거나 옮길 때 시간이 겹치는지 보는 범위입니다. [모든 AVS]는 다른 AVS와 같은 시간이어도 막고(한 번에 시험 하나), [같은 AVS만]은 같은 AVS(대표 · 동반)끼리 겹칠 때만 막습니다.</p>
+    <p class="hint" style="margin:6px 0 0">겹침 검사: 일정을 넣거나 옮길 때 시간이 겹치는지 보는 범위입니다. [모든 AVS]는 다른 AVS와 같은 시간이어도 막고(한 번에 시험 하나), [같은 AVS만]은 같은 AVS(대표 · 동반)끼리 겹칠 때만 막습니다.</p>
   </section>
   <div id="eqBox">
     <div id="eqList" data-dyn></div>
@@ -1799,7 +1804,7 @@
     <div class="payrow"><label for="payI">계측장비</label><input id="payI" type="text" placeholder="예: ABDR"></div>
   </section>
   <section id="limBox" class="eqsec">
-    <h3 class="eqsec-h"><span class="nm">AVS별 한계값</span><span class="hint">브리핑 점검용 : 비행체 중량이 MTOW를 넘거나 C.G가 범위를 벗어나면 [확인할 점]이 됩니다 (비우면 그 점검은 하지 않음)</span></h3>
+    <h3 class="eqsec-h"><span class="nm">AVS별 한계값</span><span class="hint">브리핑 점검용: 비행체 중량이 MTOW를 넘거나 C.G가 범위를 벗어나면 [확인할 점]이 됩니다 (비우면 그 점검은 하지 않음)</span></h3>
     <div class="limhead" aria-hidden="true"><span>AVS</span><span>MTOW (kg)</span><span>C.G 앞쪽 한계 (% MAC)</span><span>C.G 뒤쪽 한계 (% MAC)</span></div>
     <div id="avsLim" data-dyn></div>
   </section>
@@ -1969,7 +1974,7 @@
   <div class="xlbtns">
     <button type="button" id="csvOut">일정 · 시험회차 목록 (수행 결과 · 추가 열 포함)</button>
     <button type="button" id="xlItems">시험항목 현황 (상태 · 수행 이력 포함)</button>
-    <button type="button" id="xlFlight">집계 : 비행시간 · 연기/취소 사유 (집계 탭의 단위 · 연도 기준)</button>
+    <button type="button" id="xlFlight">집계: 비행시간 · 연기/취소 사유 (집계 탭의 단위 · 연도 기준)</button>
     <button type="button" id="xlPerf">이륙 · 기상 기록 (착륙중량 포함)</button>
     <button type="button" id="xlNotes">특이사항 기록 (회차 글)</button>
     <button type="button" id="xlDefs">결함 대장 (이력 포함)</button>
@@ -2011,7 +2016,7 @@
   <h2 id="dfTitle" data-dyn>결함</h2>
   <div class="dfgrid">
     <label for="dfName" class="req">제목</label><input id="dfName" type="text" maxlength="60" autocomplete="off" placeholder="예: 착륙 후 좌측 주바퀴 브레이크 과열">
-    <label for="dfCat">등급</label><select id="dfCat" title="1급 : 사망 · 중상 · 기체 손실 우려, 대안 없음 · 2급 : 임무 방해 · 개선 : 개선 요구 · 관찰 : 근거가 더 모일 때까지 지켜봄"><option value="">등급 없음</option><option>1급</option><option>2급</option><option>개선</option><option>관찰</option></select>
+    <label for="dfCat">등급</label><select id="dfCat" title="1급: 사망 · 중상 · 기체 손실 우려, 대안 없음 · 2급: 임무 방해 · 개선: 개선 요구 · 관찰: 근거가 더 모일 때까지 지켜봄"><option value="">등급 없음</option><option>1급</option><option>2급</option><option>개선</option><option>관찰</option></select>
     <label>상태</label><div id="dfSt" data-dyn></div>
     <label for="dfSys">계통</label><input id="dfSys" type="text" maxlength="40" list="dfSysL" autocomplete="off" placeholder="예: 비행조종 · 추진 · 데이터링크"><datalist id="dfSysL" data-dyn></datalist>
     <label for="dfEqK">장비</label><div class="row"><select id="dfEqK" aria-label="장비 종류"><option value="avs">AVS</option><option value="eq">시험장비</option><option value="pay">탑재장비</option><option value="etc">기타</option></select><input id="dfEqName" type="text" maxlength="40" list="dfEqL" autocomplete="off" aria-label="장비 이름" placeholder="이름"><datalist id="dfEqL" data-dyn></datalist><input id="dfEqNo" type="text" maxlength="20" autocomplete="off" aria-label="장비 번호" placeholder="번호" style="width:7em"></div>
@@ -2917,7 +2922,7 @@ Script.complete();
     });
     return out.length ? out : null;
   }
-  function applyBiz(L) { BIZ.length = 0; (L || BIZ0).forEach(function (b) { BIZ.push(b.slice()); }); BIZ_TIP = '사업 : ' + BIZ.map(function (b) { return b[0] + ' ' + b[1]; }).join(' · '); }
+  function applyBiz(L) { BIZ.length = 0; (L || BIZ0).forEach(function (b) { BIZ.push(b.slice()); }); BIZ_TIP = '사업: ' + BIZ.map(function (b) { return b[0] + ' ' + b[1]; }).join(' · '); }
   applyBiz();
   function bizOk(c) { return BIZ.some(function (b) { return b[0] === c; }); }
   var EQ_CAT0 = { 'EO/IR': 'm', 'SAR': 'm' };        /* 번호가 있는 임무장비 : 시험장비 목록에서 번호를 관리하고, 시트의 [시험형상 · 임무장비] 줄에는 장착 + 번호로 나옴 (값 = 시험형상 구분 m 임무 · o 탑재 · i 계측) */
@@ -3453,7 +3458,7 @@ Script.complete();
     return cutText(c);
   }
   function cutText(c) {                     /* 잘림 목록 → 확인 창에 덧붙일 글 (없으면 빈 글) */
-    return c.length ? '※ 글자 수 한도를 넘거나 알 수 없는 칸이라 잘리는 곳 ' + c.length + '곳 : ' + c.slice(0, 5).join(' / ') + (c.length > 5 ? ' 외 ' + (c.length - 5) + '곳' : '') + '\n' : '';
+    return c.length ? '※ 글자 수 한도를 넘거나 알 수 없는 칸이라 잘리는 곳 ' + c.length + '곳: ' + c.slice(0, 5).join(' / ') + (c.length > 5 ? ' 외 ' + (c.length - 5) + '곳' : '') + '\n' : '';
   }
   function normDate(s) {
     var m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\s*$/.exec(s || '');          /* 칸 전체가 날짜여야 함 (엑셀이 붙이는 0:00 시각만 허용) */
@@ -3480,7 +3485,6 @@ Script.complete();
   function bizOpts() { return [['', '-']].concat(BIZ.map(function (b) { return [b[0], b[0] + ' ' + b[1]]; })); }        /* 사업 고르는 칸의 보기 (AVS · 시험항목 공통) */
   var EQUIP0 = ['LCS', 'LCS-G1/GDT', 'LCS-GST', 'MCS', 'MCS-G1/GDT', 'MCS-G2/GRS', 'MCS-GST', 'PTS 1', 'PTS 2', 'EO/IR', 'SAR'];     /* 시험형상의 기본 장비 종류 (AVS는 기준이라 따로 적지 않음) */
   var TCODE = { '지상': 'GT', '활주': 'HT', '비행': 'FT' };               /* 시험번호의 AA : 시험종류 코드 */
-  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var BOM = String.fromCharCode(0xFEFF);  /* 엑셀이 한글 CSV를 바로 읽게 하는 표시 */
   var FIRST_YEAR = 2010;                  /* 이전 시험 기록을 넣는 가장 이른 해 (시험회차 탭의 연도 선택이 여기서 시작) */
   var MAX_COLS = 20;                      /* 시험 결과 열은 20개까지 */
@@ -3675,7 +3679,7 @@ Script.complete();
     var v = $(inp).value, r = pwCheck(v), m = $(box); m.innerHTML = '';
     if (!v) return;
     var lv = r.why ? ['weak', '약함'] : r.bits < 70 ? ['mid', '보통'] : ['good', '강함'];
-    m.appendChild(document.createTextNode('강도 : ')); m.appendChild(el('b', lv[0], lv[1])); var nc = (v.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || []).length; m.appendChild(document.createTextNode(' (' + nc + '자' + (r.why ? ' · ' + (nc < 12 ? '12자 이상' : '너무 단순') : '') + ')'));
+    m.appendChild(document.createTextNode('강도: ')); m.appendChild(el('b', lv[0], lv[1])); var nc = (v.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || []).length; m.appendChild(document.createTextNode(' (' + nc + '자' + (r.why ? ' · ' + (nc < 12 ? '12자 이상' : '너무 단순') : '') + ')'));
   }
   function hasCrypto() { return !!(window.crypto && crypto.subtle && window.TextEncoder); }
   function toB64(buf) { var b = new Uint8Array(buf), s2 = ''; for (var i = 0; i < b.length; i++) s2 += String.fromCharCode(b[i]); return btoa(s2); }
@@ -3886,7 +3890,7 @@ Script.complete();
       var s = r.state; if (!s) return;
       if (r.skipN || r.cuts.length) {                         /* 이 창이 읽을 수 없는 부분이 있음 = 판이 다른 파일이 함께 열려 있음 : 받아서 저장하면 그 부분이 사라지므로 받지 않음 */
         notice('다른 창에서 저장한 일정에 이 창이 읽을 수 없는 부분이 있어 받지 않았습니다.\n' +
-          (r.skipN ? '※ 읽을 수 없는 자료 : ' + r.skipText + '\n' : '') + cutText(r.cuts) +
+          (r.skipN ? '※ 읽을 수 없는 자료: ' + r.skipText + '\n' : '') + cutText(r.cuts) +
           '판이 다른 이 프로그램 파일을 함께 열어 둔 것 같습니다. 이 창에서는 더 고치지 말고 닫은 뒤, 최신 파일로 다시 여세요.');
         return;
       }
@@ -3983,13 +3987,25 @@ Script.complete();
   }
 
   /* ---------- 날짜 · 일정 계산 ---------- */
-  function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function todayStr() { return dstr(new Date()); }
   function nowHM() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function stampNow() { var d = new Date(); return dstr(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dayDiff(a, b) { return Math.round((parseYmd(a) - parseYmd(b)) / 864e5); }
-  function md(s) { var p = s.split('-'); return +p[1] + '/' + p[2]; }                     /* 11/18 */
-  function mdw(s) { return md(s) + '(' + DOW[parseYmd(s).getDay()] + ')'; }               /* 11/18(수) */
+  /* FMT-BEGIN : 날짜 · 시간 표기 (바깥 이름을 쓰지 않음 : tests/report.test.js 가 이 구간만 꺼내 시험) */
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  /* 날짜 글 : 공문서 표기 (행정업무의 운영 및 혁신에 관한 규정 시행규칙 제2조) = 숫자 뒤 마침표, 앞 0 없음. 저장 · 엑셀 자료는 2026-11-18 그대로 */
+  function md(s) { var p = s.split('-'); return +p[1] + '. ' + +p[2] + '.'; }               /* 11. 18. */
+  function mdw(s) { return md(s) + '(' + DOW[parseYmd(s).getDay()] + ')'; }               /* 11. 18.(수) */
+  function kd(s) { return kdt(s); }                                                          /* 2026. 11. 18. */
+  /* 공문서 항목 기호 (시행규칙 제2조) : 1. → 가. → 1) → 가) → (1) → (가) → ① → ㉮, 아래 단계마다 2칸씩 들여 씀 */
+  var KO = '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허';
+  function ko(i) { return (i < KO.length ? KO.charAt(i) : KO.charAt(KO.length - 1) + (i - KO.length + 2)) + '.'; }          /* 0 → 가. */
+  function kdw(s) { return kd(s) + '(' + DOW[parseYmd(s).getDay()] + ')'; }                 /* 2026. 11. 18.(수) */
+  function kdt(t) { return String(t == null ? '' : t).replace(/(\d{4})-(\d{2})-(\d{2})/g, function (m, y, mo, d) { return y + '. ' + +mo + '. ' + +d + '.'; }); }          /* 글 속 2026-11-18 을 모두 2026. 11. 18. 로 (기준 시각 · 알림 글) */
+  function hm(min) { var m = min % 60; return Math.floor(min / 60) + ':' + (m < 10 ? '0' : '') + m; }          /* 분 → 1:05 */
+  function pctOf(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+  /* FMT-END */
   function isRest(s) { var w = parseYmd(s).getDay(); return w === 0 || w === 6 || !!HOLIDAYS[s]; }
   function nextWorkday(s) {
     var d = parseYmd(s);
@@ -4139,8 +4155,8 @@ Script.complete();
     ds = ds || []; var note = !!(r && r.note);
     if (!note && !ds.length) return '';
     var open = defSort(ds.filter(defOpen)), top = open.length && noteCatOk(open[0].cat) ? ' [' + open[0].cat + ']' : '';
-    if (!open.length) return '특이사항' + (ds.length ? ' (결함 종결)' : '');
-    return ST_ICON.over + ' ' + (note ? '특이사항' + top + ' (결함 ' + open.length + '건 미종결)' : '결함 ' + open.length + '건 미종결' + top) + (open.some(holdActive) ? ' · 시험 보류' : '');
+    if (!open.length) return '특이사항' + (ds.length ? '(결함 종결)' : '');
+    return ST_ICON.over + ' ' + (note ? '특이사항' + top + '(결함 ' + open.length + '건 미종결)' : '결함 ' + open.length + '건 미종결' + top) + (open.some(holdActive) ? ' · 시험 보류' : '');
   }
   /* SHOWN-END */
   /* DEFECT-BEGIN 결함 대장 : 결함 하나 = 기록 하나 (state.defects, 말뜻은 GLOSSARY.md).
@@ -4183,7 +4199,7 @@ Script.complete();
     if (d.rounds.indexOf(eid) >= 0) return false;
     var first = !d.rounds.length; d.rounds.push(eid);
     if (!first) d.log.push({ at: at, by: by, k: '재발', t: label });
-    else if (d.log.length) d.log.push({ at: at, by: by, k: '메모', t: '발생 회차 연결 : ' + label });
+    else if (d.log.length) d.log.push({ at: at, by: by, k: '메모', t: '발생 회차 연결: ' + label });
     if (!first && d.status === '종결') d.status = '접수';
     return true;
   }
@@ -4431,7 +4447,6 @@ Script.complete();
     });
     return n;
   }
-  function hm(min) { return Math.floor(min / 60) + ':' + pad(min % 60); }
   /* 비행시간은 비행 회차만. 지상 · 활주 회차의 시간은 소요시간으로만 보여 줌 */
   function flightMinutes(s) { return kindOf(s) === '비행' ? durMinutes(s) : 0; }
   function nextSortieNo(acId, kind, selfId) { return nextNoIn(state.events, acId, kind, selfId); }
@@ -4499,8 +4514,8 @@ Script.complete();
     lg.appendChild(rf);
   }
   var STATUS_KEY = [ST_ICON.plan + ' 계획', ST_ICON.done + ' 완료', ST_ICON.post + ' 연기', ST_ICON.cancel + ' 취소', ST_ICON.over + ' 결과 미입력', ST_ICON.redo + ' 재수행', '빨간 테두리 = 겹침'].join(' · ');
-  var SHORTCUTS = ['1 ~ 5 : 일정 · 시험항목 · 시험회차 · 집계 · 기상 탭', '/ : 이 탭의 검색 칸', '← → : 이전 · 다음 달(주) · T : 오늘', 'N : 새 일정 · Ctrl+Z : 되돌리기',
-    '시험회차 표 : ↑ ↓ 줄 고르기 · Enter 열기 · R 결과', '일정 창 · 결과 창 : Ctrl+S 저장', '? : 이 안내'];
+  var SHORTCUTS = ['1~5: 일정 · 시험항목 · 시험회차 · 집계 · 기상 탭', '/: 이 탭의 검색 칸', '← →: 이전 · 다음 달(주) · T: 오늘', 'N: 새 일정 · Ctrl+Z: 되돌리기',
+    '시험회차 표: ↑ ↓ 줄 고르기 · Enter 열기 · R 결과', '일정 창 · 결과 창: Ctrl+S 저장', '?: 이 안내'];
   function showHelp() {
     var g = (TAB_GUIDE[view.tab] || '').replace(/<[^>]+>/g, '');
     notice((g ? g + '\n\n' : '') + '상태 기호\n' + STATUS_KEY.split(' · ').join('\n') + '\n\n단축키\n' + SHORTCUTS.join('\n'));
@@ -4510,16 +4525,16 @@ Script.complete();
   function sortedAll() { return rcGet('se', function () { return sorted(state.events); }); }
   /* 탭 안내 : 시험을 처음 보는 사람도 이 탭이 무엇을 하는 곳인지 한 줄로 + 용어 풀이 */
   var TAB_GUIDE = {
-    sched: '<b>일정</b> : 날짜를 눌러 추가 · 칩을 눌러 편집 · 색 = 시험 종류, 기호 = 상태',
-    items: '<b>시험항목</b> : 해야 할 시험 목록 · <b>상태</b>는 시험회차 결과로 자동',
-    rounds: '<b>시험회차</b> : 시험 한 번 = 한 줄 · 끝나면 [결과]에 이착륙 시각 · 바람 · 중량',
-    stats: '<b>집계</b> : 비행시간 · 진행률 · 연기 사유 합계 · [보고서] = 보고용 한 장',
-    defs: '<b>결함</b> : 시험 중 나온 결함 하나 = 한 줄 · 등급 · 상태(접수 → 종결) · 시험 보류를 함께 관리'
+    sched: '<b>일정</b>: 날짜를 눌러 추가 · 칩을 눌러 편집 · 색 = 시험 종류, 기호 = 상태',
+    items: '<b>시험항목</b>: 해야 할 시험 목록 · <b>상태</b>는 시험회차 결과로 자동',
+    rounds: '<b>시험회차</b>: 시험 한 번 = 한 줄 · 끝나면 [결과]에 이착륙 시각 · 바람 · 중량',
+    stats: '<b>집계</b>: 비행시간 · 진행률 · 연기 사유 합계 · [보고서] = 보고용 한 장',
+    defs: '<b>결함</b>: 시험 중 나온 결함 하나 = 한 줄 · 등급 · 상태(접수 → 종결) · 시험 보류를 함께 관리'
   };
   var GLOSSARY = [['AVS', '시험하는 무인 비행체 (AVS 1, AVS 2 …)'], ['시험회차', '시험 한 번. 번호 #1, #2 … 는 AVS · 시험 종류마다 따로 셈'], ['시험번호', 'FT · HT · GT(비행 · 활주 · 지상) + 사업 + AVS 번호 - 회차 - 수행 번호'],
     ['Roll Call', '시험 전 인원 · 준비 점검 시각 (브리핑 시각은 [브리핑] 칸)'], ['Take Off / Landing', '이륙 / 착륙 시각'], ['RWY', '활주로. 번호는 방향(도)을 10으로 나눈 값 (RWY 33 = 330°)'],
     ['정풍 · 배풍', '앞에서 부는 바람(이착륙에 유리) · 뒤에서 부는 바람'], ['측풍', '옆에서 부는 바람. 한계를 넘으면 이착륙하지 않음'], ['G (돌풍)', '순간 최대 풍속 (320° / 5 G9 = 평균 5, 순간 9 m/s)'],
-    ['C.G', '무게중심 위치 (% MAC : 날개 기준 앞뒤 위치)'], ['MTOW', '최대 이륙중량'], ['기준중량', '비행체 중량 − 연료량 − 제빙액 (자동 계산)'], ['재수행', '같은 시험항목을 다시 한 것']];
+    ['C.G', '무게중심 위치 (% MAC: 날개 기준 앞뒤 위치)'], ['MTOW', '최대 이륙중량'], ['기준중량', '비행체 중량 − 연료량 − 제빙액 (자동 계산)'], ['재수행', '같은 시험항목을 다시 한 것']];
   function paintGuide() {
     var rb = $('roundBar'), into = view.tab === 'rounds' ? rb : $('bar2'), ref = view.tab === 'rounds' ? rb.firstChild : $('fToggle').nextSibling;          /* AVS · 시험 고르기 : 시험회차 탭에서는 그 탭의 조건 줄에 함께 (조건 줄이 두 줄로 나뉘지 않게) */
     if ($('fAc').parentNode !== into) { into.insertBefore($('fType'), ref); into.insertBefore($('fAc'), $('fType')); }
@@ -4549,12 +4564,12 @@ Script.complete();
     var a = view.ac ? acById(view.ac) : null;
     var listAll = view.mode === 'list' && view.range === 'all', week = view.mode === 'week', lane = view.mode === 'lane', wkEnd = addDays(view.wk, 6);
     var month = view.y + '년 ' + (view.m + 1) + '월';
-    $('monthBtn').textContent = week ? md(view.wk) + ' ~ ' + md(wkEnd) : month;
+    $('monthBtn').textContent = week ? md(view.wk) + '~' + md(wkEnd) : month;
     $('prev').title = week ? '이전 주 (←)' : '이전 달 (←)'; $('prev').setAttribute('aria-label', week ? '이전 주' : '이전 달');
     $('next').title = week ? '다음 주 (→)' : '다음 달 (→)'; $('next').setAttribute('aria-label', week ? '다음 주' : '다음 달');
     $('today').title = week ? '이번 주로 이동 (T)' : '이번 달로 이동 (T)';
     var rgx = rounds ? roundRange() : null;
-    $('title').textContent = (rounds ? (rgx ? rgx.label : view.ry === 'all' ? '전체 기간' : view.ry + '년') : listAll ? '전체 기간' : week ? view.wk.slice(0, 4) + '년 ' + mdw(view.wk) + ' ~ ' + mdw(wkEnd) : month) +
+    $('title').textContent = (rounds ? (rgx ? rgx.label : view.ry === 'all' ? '전체 기간' : view.ry + '년') : listAll ? '전체 기간' : week ? view.wk.slice(0, 4) + '. ' + mdw(view.wk) + '~' + mdw(wkEnd) : month) +
       (rounds ? ' 시험회차 · ' : ' 시험 일정 · ') + (a ? a.name : '전체 AVS') + ' · ' + (view.type ? view.type + ' 시험' : '전체 시험');
     if (items) $('title').textContent = '시험항목 현황';
     if (stats) $('title').textContent = '집계 현황';
@@ -4646,7 +4661,7 @@ Script.complete();
     if (box.hidden) return;
     var wkEnd = addDays(view.wk, 6), week = view.mode === 'week';
     var inScope = function (d) { return view.sum === 'all' || (view.sum === 'year' ? d.indexOf(view.y + '-') === 0 : week ? d >= view.wk && d <= wkEnd : d.indexOf(monthPrefix()) === 0); };
-    var cap = view.sum === 'all' ? '전체' : view.sum === 'year' ? view.y + '년' : week ? md(view.wk) + ' ~ ' + md(wkEnd) : (view.m + 1) + '월';
+    var cap = view.sum === 'all' ? '전체' : view.sum === 'year' ? view.y + '년' : week ? md(view.wk) + '~' + md(wkEnd) : (view.m + 1) + '월';
     var fl = flown();
     state.aircraft.forEach(function (a) {
       var mine = fl.filter(function (s) { return s.ac === a.id && inScope(s.date); }), min = mine.reduce(function (m, s) { return m + flightMinutes(s); }, 0);
@@ -4785,8 +4800,8 @@ Script.complete();
     var who = [e.pilot ? '시험안전책임자 ' + e.pilot : '', crewText(e)].filter(Boolean).join(' · ');
     if (who) c.appendChild(el('div', 'g', who));
     if (e.memo) c.appendChild(el('div', '', e.memo));
-    var nh = noteHead(e.result, evDefs(e)); if (nh) c.appendChild(el('div', evOpen(e) ? '' : 'g', nh + (e.result && e.result.note ? ' : ' + e.result.note : '')));
-    if (curOv[e.id]) c.appendChild(el('div', '', '겹침 : ' + describe(evById(curOv[e.id]))));
+    var nh = noteHead(e.result, evDefs(e)); if (nh) c.appendChild(el('div', evOpen(e) ? '' : 'g', nh + (e.result && e.result.note ? ': ' + e.result.note : '')));
+    if (curOv[e.id]) c.appendChild(el('div', '', '겹침: ' + describe(evById(curOv[e.id]))));
     c.hidden = false;
     var r = b.getBoundingClientRect(), cw = c.offsetWidth, ch = c.offsetHeight, top = r.bottom + 6;
     if (top + ch > window.innerHeight - 8) top = Math.max(8, r.top - ch - 6);
@@ -4809,7 +4824,7 @@ Script.complete();
     var b = el('button', 'chip ty' + TYPES.indexOf(kindOf(e)) + ' s' + STATUSES.indexOf(status) + (on ? '' : ' off') + (od ? ' od' : '') + (curOv[e.id] ? ' ov' : '') + (asPartner ? ' pt' : ''));
     b.type = 'button'; b.dataset.id = e.id; b.draggable = !READONLY && !isNarrow() && !asPartner;
     var tip = [curTn[e.id], cfgText(e), e.pilot, crewText(e)].filter(Boolean).join(' · ');
-    if (curOv[e.id]) tip = (tip ? tip + ' · ' : '') + '겹침 : ' + describe(evById(curOv[e.id]));
+    if (curOv[e.id]) tip = (tip ? tip + ' · ' : '') + '겹침: ' + describe(evById(curOv[e.id]));
     if (tip) b.title = tip;
     var t = el('span', 't');
     t.appendChild(el('span', 'si', S.icon));
@@ -4865,7 +4880,7 @@ Script.complete();
   function dayHead(date, planIds) {
     var t = todayStr();
     var h = el('div', 'dh' + (date === t ? ' today' : '') + (isRest(date) ? ' rest' : ''));
-    h.appendChild(el('b', '', (view.range === 'all' && view.mode === 'list' ? date.slice(0, 4) + '년 ' : '') + mdw(date)));
+    h.appendChild(el('b', '', (view.range === 'all' && view.mode === 'list' ? date.slice(0, 4) + '. ' : '') + mdw(date)));
     h.appendChild(el('span', 'dd', dLabel(date)));
     if (HOLIDAYS[date]) h.appendChild(el('span', 'hn', HOLIDAYS[date]));
     var n = READONLY ? 0 : planIds.length;
@@ -4949,7 +4964,7 @@ Script.complete();
     var types = view.type ? [view.type] : TYPES;
     var acs = state.aircraft.filter(function (a) { return !view.ac || a.id === view.ac; });
     $('sumCap').textContent = (view.sum === 'all' ? '전체 기간' : view.sum === 'year' ? view.y + '년'
-      : view.mode === 'week' ? md(view.wk) + ' ~ ' + md(addDays(view.wk, 6)) : (view.m + 1) + '월') + ' 요약 (시험 건수)';
+      : view.mode === 'week' ? md(view.wk) + '~' + md(addDays(view.wk, 6)) : (view.m + 1) + '월') + ' 요약 (시험 건수)';
     var t = $('summary'); t.innerHTML = '';
     var done = function (list, id) { return list.filter(function (e) { return st(e) === '완료' && (!id || flewIn(e, id)); }).length; };          /* 동반만 하고 자기 시각이 없는 AVS는 완료로 세지 않음 */
     var cell = function (list, id) {
@@ -4996,11 +5011,10 @@ Script.complete();
     if (g === '30') return { lo: addDays(t, -29), hi: t, label: '최근 30일' };
     if (g === 'month') return { lo: t.slice(0, 8) + '01', hi: t.slice(0, 8) + '31', label: '이번 달 (' + (+t.slice(5, 7)) + '월)' };
     if (g === 'prev') { p = parseYmd(t); p.setDate(1); p.setMonth(p.getMonth() - 1); var pm = dstr(p).slice(0, 8); return { lo: pm + '01', hi: pm + '31', label: '지난 달 (' + (p.getMonth() + 1) + '월)' }; }
-    if (g === 'custom') return { lo: view.rgA || '', hi: view.rgB || '9999-12-31', label: (view.rgA || '…') + ' ~ ' + (view.rgB || '…') };
+    if (g === 'custom') return { lo: view.rgA || '', hi: view.rgB || '9999-12-31', label: (view.rgA || '…') + '~' + (view.rgB || '…') };
     return null;
   }
   /* 시험회차 탭 거름의 보조 계산 : 한 번 그릴 때 한 번만 */
-  function pctOf(a, b) { return b ? Math.round(a * 100 / b) : 0; }
   function pbarEl(a, b, cls) {              /* 숫자 옆에 두는 가는 막대 (aria 값 = 백분율, 100%를 넘으면 가득) */
     var bar = el('span', 'pbar' + (cls ? ' ' + cls : '')), i = el('i'), p = Math.min(100, pctOf(a, b));
     bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(p));
@@ -5043,7 +5057,7 @@ Script.complete();
     lc.appendChild(tg); lc.appendChild(document.createTextNode(sortieLabel(e))); tr.appendChild(lc);
     tr.appendChild(el('td', 'tn', curTn[e.id] || '-'));
     var fnT = flightNoList(e).join(' / '); tr.appendChild(el('td', 'fn', fnT || '-'));
-    tr.appendChild(el('td', 'dt', (rdYear ? e.date.slice(5) : e.date) + ' (' + DOW[parseYmd(e.date).getDay()] + ')'));          /* 한 해만 보면 연도는 뺌 */
+    tr.appendChild(el('td', 'dt', rdYear ? mdw(e.date) : kdw(e.date)));          /* 한 해만 보면 연도는 뺌 */
     tr.appendChild(el('td', '', timeText(e)));
     var sd = el('td');
     if (od) sd.appendChild(el('span', 'k odk', S.label));
@@ -5052,7 +5066,7 @@ Script.complete();
     var re = curRe[e.id];
     if (re && re.n) {                          /* 앞선 회차에서 이미 수행한 항목을 다시 하는 회차 */
       var rk = el('span', 'rek', '↻ 재수행 ' + re.n + '건');
-      rk.title = '다시 수행한 항목 : ' + e.items.filter(function (id) { return re.no[id] > 1; }).map(function (id) { return soItemText(e, id) + ' ' + re.no[id] + '번째'; }).join(' · ');
+      rk.title = '다시 수행한 항목: ' + e.items.filter(function (id) { return re.no[id] > 1; }).map(function (id) { return soItemText(e, id) + ' ' + re.no[id] + '번째'; }).join(' · ');
       sd.appendChild(rk);
     }
     if (!on && e.reasonText) sd.appendChild(el('span', 'rs', e.reasonText));
@@ -5061,7 +5075,7 @@ Script.complete();
     var fc = el('td', 'wxf'), pl = e.plan || {};
     [['이륙', pl.wxTo], ['착륙', pl.wxLd]].forEach(function (q) {
       var p = wxParse(q[1]); if (!p) return;
-      var c = el('span', 'wxchip ' + p.lvl, p.lvl ? wxShort(q[0], p) : q[0] + ' ' + p.raw); c.title = q[0] + ' : ' + p.raw + (p.lvl ? ' (' + WX_MEAN[p.lvl] + ')' : ''); fc.appendChild(c);
+      var c = el('span', 'wxchip ' + p.lvl, p.lvl ? wxShort(q[0], p) : q[0] + ' ' + p.raw); c.title = q[0] + ': ' + p.raw + (p.lvl ? ' (' + WX_MEAN[p.lvl] + ')' : ''); fc.appendChild(c);
     });
     if (!fc.firstChild) fc.textContent = '-';
     tr.appendChild(fc);
@@ -5186,7 +5200,7 @@ Script.complete();
     evs.forEach(function (e) { if (st(e) !== '완료' || !e.result) return; var tl = roundTally(e); rb += tl.did; ra += tl.done; });
     var cap = $('roundCap');
     cap.textContent = '시험회차 ' + evs.length + '건' + (fl ? ' · 비행시간 ' + hm(fl) : '') + (rb ? ' · 항목 결과 ' + ra + '/' + rb + ' 완료 (' + pctOf(ra, rb) + '%)' : '');
-    cap.title = rb ? '항목 결과 : 완료한 회차에서 수행한 항목(미수행 제외) ' + rb + '개 중 [완료] ' + ra + '개' : '';
+    cap.title = rb ? '항목 결과: 완료한 회차에서 수행한 항목(미수행 제외) ' + rb + '개 중 [완료] ' + ra + '개' : '';
     if (rb) cap.appendChild(pbarEl(ra, rb));
     $('roundNone').hidden = evs.length > 0;
     $('roundNone').textContent = '조건에 맞는 시험회차가 없습니다.' + (READONLY ? '' : ' [+ 시험회차 추가]로 넣거나, 이전 기록은 [이전 기록 불러오기]로 한꺼번에 넣을 수 있습니다.');
@@ -5456,7 +5470,7 @@ Script.complete();
       if (state.items.every(function (it) { var v = iv(it, c.id); return v == null || !String(v).trim(); })) { emptyIds[c.id] = 1; emptyNm.push(colLabel(c)); }
     });
     var ie = $('iEmpty'); ie.hidden = !emptyNm.length;
-    ie.textContent = view.foldEmpty ? '빈 열 ' + emptyNm.length + '개 펼치기' : '빈 열 ' + emptyNm.length + '개 접기'; ie.title = '값이 하나도 없는 열 : ' + emptyNm.join(' · ');
+    ie.textContent = view.foldEmpty ? '빈 열 ' + emptyNm.length + '개 펼치기' : '빈 열 ' + emptyNm.length + '개 접기'; ie.title = '값이 하나도 없는 열: ' + emptyNm.join(' · ');
     ie.setAttribute('aria-pressed', String(!!view.foldEmpty));
     var hid = function (id) { return id !== 'no' && id !== 'name' && (view.hide.indexOf(id) >= 0 || (view.foldEmpty && !!emptyIds[id])); };          /* 숨긴 열 (항목번호 · 시험명은 늘 보임) */
     renderColMenu();
@@ -5473,9 +5487,9 @@ Script.complete();
       var m = stats[it.id], tr = el('tr', selItems[it.id] ? 'sel' : ''); tr.dataset.id = it.id; tr.dataset.st = ITEM_STATES.indexOf(m.status);
       var sCell = el('td', 'meta c'); sCell.appendChild(stateBadge(m.status));
       var pw = m.status === '완료' ? [] : preOf(it).filter(function (p) { return stats[p].status !== '완료'; });
-      if (pw.length) { var pn = el('div', 'st-note pre', '선행 ' + pw.map(function (p) { return iv(itemById(p), 'no'); }).join(', ')); pn.title = '먼저 끝내야 하는 항목 (빌드업 순서) : ' + pw.map(function (p) { return itemTitle(itemById(p)) + ' (' + stats[p].status + ')'; }).join(' · '); sCell.appendChild(pn); }
+      if (pw.length) { var pn = el('div', 'st-note pre', '선행 ' + pw.map(function (p) { return iv(itemById(p), 'no'); }).join(', ')); pn.title = '먼저 끝내야 하는 항목 (빌드업 순서): ' + pw.map(function (p) { return itemTitle(itemById(p)) + ' (' + stats[p].status + ')'; }).join(' · '); sCell.appendChild(pn); }
       if (m.ok === '미충족') { var nk = el('div', 'st-note nok', '✕ 미충족' + (m.meas ? ' (' + m.meas + ')' : '')); nk.title = '마지막 수행 결과가 판정 기준 미충족' + (m.okAt ? ' · ' + sortieLabel(m.okAt) + ' ' + m.okAt.date : ''); sCell.appendChild(nk); }
-      if (m.note) { var sn = el('div', 'st-note', m.note); sn.title = '남은 것 · ' + sortieLabel(m.last) + ' (' + m.last.date + ') 결과의 메모 : ' + m.note; sCell.appendChild(sn); }
+      if (m.note) { var sn = el('div', 'st-note', m.note); sn.title = '남은 것 · ' + sortieLabel(m.last) + ' (' + kd(m.last.date) + ') 결과의 메모: ' + m.note; sCell.appendChild(sn); }
       if (!READONLY) {
         var cc = el('td', 'ck no-print'), cb = el('input', 'ck'); cb.type = 'checkbox'; cb.checked = !!selItems[it.id]; cb.setAttribute('aria-label', '항목 선택');
         cb.addEventListener('change', function () {
@@ -5510,7 +5524,7 @@ Script.complete();
         if (c.id === stAt && stOn) tr.appendChild(sCell);
       });
       if (!hid('_cnt')) tr.appendChild(el('td', 'meta c', m.count ? m.count + '회' : '-'));
-      if (!hid('_last')) tr.appendChild(el('td', 'meta', m.last ? sortieLabel(m.last) + ' (' + m.last.date.slice(5) + ')' : '-'));
+      if (!hid('_last')) tr.appendChild(el('td', 'meta', m.last ? sortieLabel(m.last) + ' (' + md(m.last.date) + ')' : '-'));
       if (!hid('_plan')) tr.appendChild(el('td', 'meta', m.planned.length ? m.planned.map(sortieLabel).join(', ') : '-'));
       var act = el('td', 'meta ra no-print');
       [['이력', ''], ['복제', 'dup'], ['삭제', 'del danger']].forEach(function (b) {
@@ -5561,7 +5575,7 @@ Script.complete();
       if (sysC && col === sysC.id) { renumberItem(o, oldP); if (iv(o, 'no') !== oldNo) renum = iv(o, 'no'); }          /* 계통을 바꾸면 자동 번호는 새 계통의 식별자로 */
     }, true);
     var uc = state.columns.filter(function (c) { return c.id === col; })[0];
-    if (uc && uc.unit && UNIT_CLASH[uc.unit] && UNIT_CLASH[uc.unit].test(val)) toast('"' + uc.name + '"(' + uc.unit + ') 칸에 다른 단위로 보이는 값이 들어갔습니다 : ' + val.trim() + ' (단위를 맞춰 다시 적어 주세요)');
+    if (uc && uc.unit && UNIT_CLASH[uc.unit] && UNIT_CLASH[uc.unit].test(val)) toast('"' + uc.name + '"(' + uc.unit + ') 칸에 다른 단위로 보이는 값이 들어갔습니다: ' + val.trim() + ' (단위를 맞춰 다시 적어 주세요)');
     if (renum) { var nc = cell.parentNode.querySelector('td[data-col="no"]'); if (nc) nc.textContent = renum; }          /* 표를 다시 그리지 않으므로 칸의 글을 바로 바꿈 */
   });
   $('itemTable').addEventListener('keydown', function (e) {
@@ -5605,7 +5619,7 @@ Script.complete();
     var list = state.items.filter(function (x) { return set[x.id]; }); if (!list.length) return;
     var hit = function (e) { return e.items.some(function (id) { return set[id]; }); };
     var apvd = state.events.filter(function (e) { return !e.result && planApproved(e) && hit(e); });
-    if (apvd.length) { notice('승인된 시험회차 ' + apvd.length + '건에 담긴 항목이라 지울 수 없습니다 : ' + apvd.slice(0, 5).map(sortieLabel).join(', ') + (apvd.length > 5 ? ' 외' : '') + '\n그 회차의 [승인 해제] 뒤 항목을 빼고 다시 승인하세요.'); return; }          /* 승인한 회차의 내용이 개정 없이 바뀌지 않게 */
+    if (apvd.length) { notice('승인된 시험회차 ' + apvd.length + '건에 담긴 항목이라 지울 수 없습니다: ' + apvd.slice(0, 5).map(sortieLabel).join(', ') + (apvd.length > 5 ? ' 외' : '') + '\n그 회차의 [승인 해제] 뒤 항목을 빼고 다시 승인하세요.'); return; }          /* 승인한 회차의 내용이 개정 없이 바뀌지 않게 */
     var planned = state.events.filter(function (e) { return !e.result && hit(e); }).length, done = state.events.filter(function (e) { return e.result && hit(e); }).length;
     var head = list.length === 1 ? '항목 ' + itemTitle(list[0]) + '을(를) 삭제할까요?' :
       '선택한 항목 ' + list.length + '건을 삭제할까요?\n' + list.slice(0, 5).map(itemTitle).join('\n') + (list.length > 5 ? '\n외 ' + (list.length - 5) + '건' : '');
@@ -5691,7 +5705,7 @@ Script.complete();
       if (state.items.some(function (x) { return iv(x, 'no') === no; }) || seen[no]) upd++; else add++;
       seen[no] = 1;
     });
-    $('pasteInfo').textContent = rows.length ? '새 항목 ' + add + '건' + (auto ? ' (번호 자동 ' + auto + '건)' : '') + ', 기존 항목 갱신 ' + upd + '건' + (p.skip.length ? ' · 이 프로그램에 없는 열은 넣지 않음 : ' + p.skip.join(', ') : '') : '';
+    $('pasteInfo').textContent = rows.length ? '새 항목 ' + add + '건' + (auto ? ' (번호 자동 ' + auto + '건)' : '') + ', 기존 항목 갱신 ' + upd + '건' + (p.skip.length ? ' · 이 프로그램에 없는 열은 넣지 않음: ' + p.skip.join(', ') : '') : '';
   }
   $('iPaste').addEventListener('click', function () {
     $('pasteHint').textContent = '열 순서: ' + state.columns.map(function (c) { return c.name; }).join(' · ') + '. 같은 항목번호가 있으면 내용을 새 값으로 바꿉니다. 첫 줄이 제목 줄이면 자동으로 건너뜁니다. 엑셀에서 CSV로 저장한 파일은 [파일에서 불러오기]로, 빈 양식은 [양식 내려받기]로 받을 수 있습니다.';
@@ -5715,7 +5729,7 @@ Script.complete();
       var u8 = new Uint8Array(rd.result);
       if (isOldXls(u8)) { notice(XLS_OLD); return; }
       if (isZip(u8)) {
-        xlsxRows(rd.result).then(function (rows) { $('pasteTxt').value = rows.map(function (r) { return r.map(tsvCell).join('\t'); }).join('\n'); pastePreview(); }, function (e) { notice('엑셀 파일을 읽지 못했습니다 : ' + ((e && e.message) || e)); });
+        xlsxRows(rd.result).then(function (rows) { $('pasteTxt').value = rows.map(function (r) { return r.map(tsvCell).join('\t'); }).join('\n'); pastePreview(); }, function (e) { notice('엑셀 파일을 읽지 못했습니다: ' + ((e && e.message) || e)); });
         return;
       }
       var text = decodeBytes(rd.result);
@@ -5779,7 +5793,7 @@ Script.complete();
     var ids = Array.prototype.filter.call($('histPre').options, function (o) { return o.selected; }).map(function (o) { return o.value; });
     if (ids.indexOf(histId) >= 0 || READONLY) return;
     var loop = ids.filter(function (p) { var seen = {}, walk = function (x) { if (x === histId) return true; if (seen[x]) return false; seen[x] = 1; return preOf(itemById(x)).some(walk); }; return walk(p); });
-    if (loop.length) { notice('서로가 서로의 선행 항목이 되어 순서가 돌게 됩니다 : ' + loop.map(function (p) { return iv(itemById(p), 'no'); }).join(', ') + '. 그 항목은 빼 주세요.'); openHistory(histId); return; }
+    if (loop.length) { notice('서로가 서로의 선행 항목이 되어 순서가 돌게 됩니다: ' + loop.map(function (p) { return iv(itemById(p), 'no'); }).join(', ') + '. 그 항목은 빼 주세요.'); openHistory(histId); return; }
     mutate('선행 항목을 바꿨습니다.', function () { var o = itemById(histId); if (ids.length) o.pre = ids; else delete o.pre; });
   });
   $('histClose').addEventListener('click', function () { $('histDlg').close(); });
@@ -6028,11 +6042,11 @@ Script.complete();
   }
   function updGen() {                       /* 시험장비 줄 미리보기 + 브리핑 시트의 빈칸 · 확인할 점 */
     var g = genEvent(), c = briefCheck(g), box = $('evGenChk'), add = function (cls, t) { var d = el('div', cls); d.textContent = t; box.appendChild(d); };
-    $('evEquipLine').textContent = '시트의 시험장비 줄 : ' + equipLine(g);
+    $('evEquipLine').textContent = '시트의 시험장비 줄: ' + equipLine(g);
     $('evGenNote').textContent = limNote(g);
     box.innerHTML = '';
     c.warn.forEach(function (w) { add('bad', '⚠ ' + w); });
-    if (c.miss.length) { add('warn', '빈칸 ' + c.miss.length + '건 : ' + c.miss.join(' · ')); var wl = box.lastChild; wl.title = '눌러서 모두 보기'; wl.addEventListener('click', function () { wl.classList.toggle('open'); }); }
+    if (c.miss.length) { add('warn', '빈칸 ' + c.miss.length + '건: ' + c.miss.join(' · ')); var wl = box.lastChild; wl.title = '눌러서 모두 보기'; wl.addEventListener('click', function () { wl.classList.toggle('open'); }); }
     if (!c.warn.length && !c.miss.length) add('ok', '✓ 브리핑 시트 빈칸 · 확인할 점 없음');
   }
   $('evJump').addEventListener('click', function (e) {          /* 구역 바로가기 : 접힌 묶음은 펼치고 그 위치로 */
@@ -6303,8 +6317,8 @@ Script.complete();
   function apvGate(e) {                     /* 승인하기 전 점검 : 필수 항목이 비었거나 확인할 점이 있으면 이유 글, 없으면 '' (지상 시험은 중량 · C.G 제외) */
     var p = cleanPlan(e.plan), c = briefCheck(e); p.lead = e.pilot || p.lead;          /* 시험안전책임자 (예전 자료는 Test Conductor 칸) */
     var need = APV_REQ.concat(kindOf(e) === '지상' ? [] : APV_FLY).filter(function (q) { return !p[q[0]]; }), out = [];
-    if (need.length) out.push('비어 있는 필수 항목 : ' + need.map(function (q) { return q[1]; }).join(' · '));
-    if (c.warn.length) out.push('확인할 점 : ' + c.warn.join(' / '));
+    if (need.length) out.push('비어 있는 필수 항목: ' + need.map(function (q) { return q[1]; }).join(' · '));
+    if (c.warn.length) out.push('확인할 점: ' + c.warn.join(' / '));
     return out.join('\n');
   }
   function syncCfgRows() {                  /* 시험장비 줄 : 체크한 장비만 번호 칸이 열림 */
@@ -6377,8 +6391,8 @@ Script.complete();
     var err = function (m, f) { showErr(m, f); return null; };
     if (!$('evForm').reportValidity()) return null;
     var rawS = $('evStart').value.trim(), rawE = $('evEnd').value.trim(), start = normTime24(rawS), end = normTime24(rawE), status = $('evStatus').value;
-    if (rawS && !start) return err('시작 시간은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30 · 22:00', $('evStart'));
-    if (rawE && !end) return err('종료 시간은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30 · 22:00 (24:00은 00:00)', $('evEnd'));
+    if (rawS && !start) return err('시작 시간은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30 · 22:00', $('evStart'));
+    if (rawE && !end) return err('종료 시간은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30 · 22:00 (24:00은 00:00)', $('evEnd'));
     var ac = $('evAc').value, kind = $('evType').value, date = $('evDate').value;
     var cur = editingId ? evById(editingId) : null;
     if (cur && cur.result) { status = '완료'; kind = kindOf(cur); }          /* 수행 결과가 있으면 완료 · 종류는 그대로 */
@@ -6507,9 +6521,9 @@ Script.complete();
   $('mvGo').addEventListener('click', function () {
     var orig = evById(editingId); if (!orig) return;
     var nd = $('mvDate').value, rawS = $('evStart').value.trim(), rawE = $('evEnd').value.trim(), start = normTime24(rawS), end = normTime24(rawE);
-    if (rawS && !start) { showErr('시작 시간은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30', $('evStart')); return; }
-    if (rawE && !end) { showErr('종료 시간은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30', $('evEnd')); return; }
-    if (!nd || !$('mvDate').checkValidity()) { showErr('새 날짜를 2000 ~ 2100년 사이로 고르세요.', $('mvDate')); return; }
+    if (rawS && !start) { showErr('시작 시간은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30', $('evStart')); return; }
+    if (rawE && !end) { showErr('종료 시간은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30', $('evEnd')); return; }
+    if (!nd || !$('mvDate').checkValidity()) { showErr('새 날짜를 2000~2100년 사이로 고르세요.', $('mvDate')); return; }
     if (nd === orig.date) { showErr('새 날짜가 원래 날짜와 같습니다.', $('mvDate')); return; }
     if (end && !start) { showErr('시작 시간 없이 종료 시간만 넣을 수 없습니다.', $('evStart')); return; }
     if (end && end === start) { showErr('종료 시간이 시작 시간과 같습니다.', $('evEnd')); return; }
@@ -6624,7 +6638,7 @@ Script.complete();
   function wxBadAt(k, v) { var n = numOrNull(v), r = WX_RANGE[k]; return !!r && n != null && (n < r[0] || n > r[1]); }
   function wxOut(w) {                        /* 범위를 벗어난 첫 칸의 안내 (없으면 '') */
     var k = Object.keys(WX_RANGE).filter(function (k) { return wxBadAt(k, w[k]); })[0];
-    return k ? WX_RANGE[k][2] + ' ' + w[k] + ' : ' + WX_RANGE[k][0] + ' ~ ' + WX_RANGE[k][1] + ' 범위로 넣어 주세요.' : '';
+    return k ? WX_RANGE[k][2] + ' ' + w[k] + ': ' + WX_RANGE[k][0] + '~' + WX_RANGE[k][1] + ' 범위로 넣어 주세요.' : '';
   }
   var WX_FIELDS = [['rno', 'wxRno'], ['rwy', 'wxRwy'], ['wd', 'wxWd'], ['ws', 'wxWs'], ['gu', 'wxGu'], ['t', 'wxT'], ['w', 'wxW'], ['wl', 'wxWl'], ['d', 'wxD']];
   function readWx() {
@@ -6637,7 +6651,7 @@ Script.complete();
     if (c) {
       var rr = rwyOf(w);
       box.appendChild(document.createTextNode('계산: ' + (rr.no != null ? rwyText(w) + ' 기준 ' : '') + compText(c) + (c.gust ? ' (' + gustText(c) + ')' : '')));
-      if (c.noVar) box.appendChild(el('span', 'bad', ' ⚠ 자편차 미설정 : 활주로 번호를 자북 그대로 계산했습니다 ([시험장비 관리]에서 자편차 입력)'));
+      if (c.noVar) box.appendChild(el('span', 'bad', ' ⚠ 자편차 미설정: 활주로 번호를 자북 그대로 계산했습니다 ([시험장비 관리]에서 자편차 입력)'));
     }
     var tv = numOrNull(w.rwy);
     if (tv != null && rwyNo(w.rwy) != null) box.appendChild(el('span', 'bad', ' ⚠ 활주로 방위 ' + tv + '°가 맞는지 확인하세요 (활주로 번호면 "활주로 번호" 칸에)'));
@@ -6653,7 +6667,7 @@ Script.complete();
     resId = s.id;
     var kind = kindOf(s), fl = kind === '비행';
     var tn = testNoMap()[s.id], left = READONLY ? 0 : pendingResults(s.id).length;
-    $('resTitle').textContent = '수행 결과 · ' + sortieLabel(s) + (tn ? ' · ' + tn : '') + ' · ' + s.date;
+    $('resTitle').textContent = '수행 결과 · ' + sortieLabel(s) + (tn ? ' · ' + tn : '') + ' · ' + kdw(s.date);
     $('resNext').hidden = !left; $('resNext').textContent = '저장하고 다음 (' + left + '건 남음)'; $('resSkip').hidden = !left;
     var pre = !s.result && (s.start || s.end);               /* 아직 결과가 없으면 칸에는 계획 시각이 들어 있음 : 그대로 저장해 계획 시각이 실제로 둔갑하지 않게 알림 */
     $('resHint').hidden = !pre; $('resHint').textContent = pre ? (fl ? '이륙 · 착륙' : '시작 · 종료') + ' 칸에 계획 시각이 채워져 있습니다. 실제 시각으로 고친 뒤 저장하세요.' : '';
@@ -6684,15 +6698,15 @@ Script.complete();
       s.items.forEach(function (id, i) {
         var r = resultOf(s, id), tr = el('tr'); tr.dataset.id = id;
         tr.appendChild(el('td', 'c', String(i + 1)));
-        var tdN = el('td', '', soItemText(s, id)), crit = ivNamed(itemById(id), '판정 기준'); if (crit) tdN.appendChild(el('div', 'hint res-crit', '기준 : ' + crit)); tr.appendChild(tdN);
+        var tdN = el('td', '', soItemText(s, id)), crit = ivNamed(itemById(id), '판정 기준'); if (crit) tdN.appendChild(el('div', 'hint res-crit', '기준: ' + crit)); tr.appendChild(tdN);
         var sel = el('select', 'r-res'); fillSelect(sel, RESULTS.map(pair), r ? r.r : '완료'); sel.setAttribute('aria-label', soItemText(s, id) + ' 결과');
         var c1 = el('td'); c1.appendChild(sel); c1.appendChild(resSeg(sel, RES_SEG, soItemText(s, id) + ' 결과', false)); tr.appendChild(c1);
         var memo = el('input', 'r-memo'); memo.type = 'text'; memo.value = r ? (r.memo || '') : ''; memo.setAttribute('aria-label', soItemText(s, id) + ' 메모');
-        var memoHint = function () { memo.placeholder = sel.value === '일부 수행' || sel.value === '재수행 필요' ? '메모 : 남은 것 · 다시 할 조건' : '메모 (선택)'; };          /* 여기 적은 글이 시험항목 표 · 다음 회차를 잡을 때 [남은 것]으로 보임 */
+        var memoHint = function () { memo.placeholder = sel.value === '일부 수행' || sel.value === '재수행 필요' ? '메모: 남은 것 · 다시 할 조건' : '메모 (선택)'; };          /* 여기 적은 글이 시험항목 표 · 다음 회차를 잡을 때 [남은 것]으로 보임 */
         sel.addEventListener('change', memoHint); memoHint();
         var c2 = el('td'); c2.appendChild(memo); tr.appendChild(c2);
         var ok = el('select', 'r-ok'); fillSelect(ok, [['', '판정 안 함'], ['충족', '충족'], ['미충족', '미충족']], r && r.ok ? r.ok : ''); ok.setAttribute('aria-label', soItemText(s, id) + ' 판정 기준 충족');
-        ok.title = crit ? '판정 기준 : ' + crit : '시험항목의 [판정 기준] 열에 기준을 적어 두면 여기 보입니다';
+        ok.title = crit ? '판정 기준: ' + crit : '시험항목의 [판정 기준] 열에 기준을 적어 두면 여기 보입니다';
         var c3 = el('td'); c3.appendChild(ok); c3.appendChild(resSeg(ok, OK_SEG, soItemText(s, id) + ' 판정 기준 충족', true)); tr.appendChild(c3);
         var meas = el('input', 'r-meas'); meas.type = 'text'; meas.maxLength = 100; meas.value = r && r.meas ? r.meas : ''; meas.placeholder = '실측값 (예 3.4 m/s)'; meas.setAttribute('aria-label', soItemText(s, id) + ' 실측값');
         var c4 = el('td'); c4.appendChild(meas); tr.appendChild(c4);
@@ -6822,7 +6836,7 @@ Script.complete();
       RC_T.forEach(function (x) {
         var i = tr.querySelector('input.rc-' + x[0]), raw = i.value.trim(), v = normTime24(raw);
         if (err) return;
-        if (raw && !v) { err = n + ' ' + x[1] + ' 시각은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30'; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+        if (raw && !v) { err = n + ' ' + x[1] + ' 시각은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30'; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
         if (v) o[x[0]] = v;
       });
       [['cs', 'ce', '점검'], ['fs', 'fe', '비행']].forEach(function (q) {
@@ -6893,15 +6907,15 @@ Script.complete();
     var s = evById(resId); if (!s) return false;
     storeLeg();
     var kd = kindOf(s), fl = kd === '비행', err = function (m) { $('resErr').textContent = m; };
-    var multi = resLegData.length > 1, who = function (L) { var a = acById(L.ac); return multi ? (a ? a.name : '(삭제된 AVS)') + ' : ' : ''; };
+    var multi = resLegData.length > 1, who = function (L) { var a = acById(L.ac); return multi ? (a ? a.name : '(삭제된 AVS)') + ': ' : ''; };
     var fail = function (i, m) { if (i !== resLeg) loadLeg(i); err(who(resLegData[i]) + m); return false; };       /* 잘못된 비행체로 옮겨 보여 줌 */
     var cleanWx = function (L) { var w = kd === '지상' ? {} : Object.assign({}, L.wx); if (kd !== '비행') { delete w.d; delete w.wl; } return w; };
     for (var i = 0; i < resLegData.length; i++) {
       var L0 = resLegData[i], a = normTime24(L0.to), b = normTime24(L0.ld);
-      if (L0.to.trim() && !a) { fail(i, (fl ? '이륙' : '시작') + ' 시각은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30'); $('resTo').setAttribute('aria-invalid', 'true'); $('resTo').focus(); return false; }
-      if (L0.ld.trim() && !b) { fail(i, (fl ? '착륙' : '종료') + ' 시각은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30'); $('resLd').setAttribute('aria-invalid', 'true'); $('resLd').focus(); return false; }
+      if (L0.to.trim() && !a) { fail(i, (fl ? '이륙' : '시작') + ' 시각은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30'); $('resTo').setAttribute('aria-invalid', 'true'); $('resTo').focus(); return false; }
+      if (L0.ld.trim() && !b) { fail(i, (fl ? '착륙' : '종료') + ' 시각은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30'); $('resLd').setAttribute('aria-invalid', 'true'); $('resLd').focus(); return false; }
       var m = fl ? normTime24(L0.ms || '') : '';
-      if (fl && (L0.ms || '').trim() && !m) { fail(i, '임무 시작 시각은 24시간제 00:00 ~ 23:59 로 입력해 주세요. 예: 09:30'); $('resMs').setAttribute('aria-invalid', 'true'); $('resMs').focus(); return false; }
+      if (fl && (L0.ms || '').trim() && !m) { fail(i, '임무 시작 시각은 24시간제 00:00~23:59 로 입력해 주세요. 예: 09:30'); $('resMs').setAttribute('aria-invalid', 'true'); $('resMs').focus(); return false; }
       if (m && !a) return fail(i, '임무 시작만 있고 이륙 시각이 없습니다. 이륙 시각을 넣거나 임무 시작을 비워 주세요.');
       L0.to = a; L0.ld = b; L0.ms = m;
       if (m && (toMin(a) - toMin(m) + 1440) % 1440 > 180 && L0.msOk !== m + '|' + a) {          /* 점검시간이 3시간을 넘음 : 잘못 친 시각인지 한 번 물음 (저장은 막지 않음) */
@@ -7026,7 +7040,7 @@ Script.complete();
     [['이륙', pl.wxTo], ['착륙', pl.wxLd]].forEach(function (q) { var p = wxParse(q[1]); if (!p || !p.lvl) L.push(q[0] + ' 기상 미판정'); else if (p.lvl !== 'ok') { L.push(q[0] + ' 기상 ' + WX_WORD[p.lvl]); if (p.lvl === 'bad') bad = true; } });
     if (c.warn.length) L.push('확인할 점 ' + c.warn.length + '건');
     if (c.miss.length) L.push('빈칸 ' + c.miss.length + '건');
-    return !L.length ? 'GO : 승인 · 이착륙 기상 가능 · 확인할 점 없음' : (bad ? 'NO-GO : ' : '확인 필요 : ') + L.join(' · ');
+    return !L.length ? 'GO: 승인 · 이착륙 기상 가능 · 확인할 점 없음' : (bad ? 'NO-GO: ' : '확인 필요: ') + L.join(' · ');
   }
   function resultLine(s) {                  /* 수행 결과 한 줄 : '완료 · 비행 0:55 · 항목 완료 2 · 일부 수행 1 · ⚠ 결함 1건 미종결' (연기 · 취소는 사유) */
     var stt = st(s), fl = kindOf(s) === '비행';
@@ -7057,7 +7071,7 @@ Script.complete();
       (L.length ? L : ['']).forEach(function (ln) { c.appendChild(el('div', 'bl', ('▪ ' + ln).trim())); });
     };
     var wcell = function (span, key, label, unit) {                       /* '▪ 비행체 중량(ramp weight) : ____ kg' */
-      var c = td('', span, chk.blank[key]); c.appendChild(document.createTextNode('▪ ' + label + ' : ')); c.appendChild(el('span', 'fill', pl[key] || '')); c.appendChild(document.createTextNode(' ' + unit));
+      var c = td('', span, chk.blank[key]); c.appendChild(document.createTextNode('▪ ' + label + ': ')); c.appendChild(el('span', 'fill', pl[key] || '')); c.appendChild(document.createTextNode(' ' + unit));
     };
     row(); th('l1', '시험장비'); td(equipLine(s), 5); th('tn', 'Test No.'); td(testNoMap()[s.id] || (s.no ? '#' + s.no : ''), 1);
     row(); th('l1', '비행체', 1, 3); wcell(4, 'pw', '비행체 중량(ramp weight)', 'kg'); wcell(3, 'cg', 'C.G', '% MAC');
@@ -7094,7 +7108,7 @@ Script.complete();
   }
   function genNote(s) {                     /* 일반사항 표 아래 : 확인할 점 · 노란 칸(빈칸) 수 */
     var c = briefCheck(s), box = el('div', 'gennote');
-    c.warn.forEach(function (w) { box.appendChild(el('div', 'bad', '⚠ 확인 : ' + w)); });
+    c.warn.forEach(function (w) { box.appendChild(el('div', 'bad', '⚠ 확인: ' + w)); });
     if (c.miss.length) box.appendChild(el('div', 'warn', '※ 노란 칸 = 아직 입력되지 않은 항목 (' + c.miss.length + '건)'));
     return box.children.length ? box : null;
   }
@@ -7115,7 +7129,7 @@ Script.complete();
     else list.forEach(function (s) { var pg = el('div', 'cpage'); box.appendChild(pg); cardInto(pg, s, true); });
     if (list.length > 1) {          /* 쪽 여백의 문서 표시는 카드마다 다르므로 여러 장이면 묶음 표시로 */
       var mk0 = state.settings.mark || '', mg = typeof CSSMarginRule !== 'undefined';
-      markStyle(mk0 && mg ? mk0 : '', mg ? '시험카드 ' + list.length + '장 · ' + list[0].date + (list[list.length - 1].date !== list[0].date ? ' ~ ' + list[list.length - 1].date : '') : '');
+      markStyle(mk0 && mg ? mk0 : '', mg ? '시험카드 ' + list.length + '장 · ' + list[0].date + (list[list.length - 1].date !== list[0].date ? '~' + list[list.length - 1].date : '') : '');
     }
     printBox();
   }
@@ -7137,7 +7151,7 @@ Script.complete();
     sr.forEach(function (r) { sg.appendChild(r); }); head.appendChild(sg); box.appendChild(head);
     var done = m.hist.filter(function (h) { return h.r && didItem(h); });
     var dctl = el('table', 'tbl docctl'), dctr = el('tr');
-    [['항목번호', no], ['상태', m.status], ['수행', done.length + '회'], ['출력', stampNow() + (state.settings.user ? ' · ' + state.settings.user : '')]].forEach(function (q) {
+    [['항목번호', no], ['상태', m.status], ['수행', done.length + '회'], ['출력', kdt(stampNow()) + (state.settings.user ? ' · ' + state.settings.user : '')]].forEach(function (q) {
       dctr.appendChild(el('th', '', q[0])); dctr.appendChild(el('td', q[0] === '상태' ? (m.status === '완료' ? 'ok' : 'draft') : '', q[1]));
     });
     dctl.appendChild(dctr); box.appendChild(dctl);
@@ -7152,7 +7166,7 @@ Script.complete();
     var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody'); t.appendChild(tb);
     m.hist.forEach(function (h, i) {
       var tr = el('tr');
-      [String(i + 1), h.s.date, sortieLabel(h.s), tn[h.s.id] || '', h.r || '예정', h.ok || '', h.meas || '', h.memo || ''].forEach(function (v, k) { var td = el('td', k === 0 || k === 4 || k === 5 ? 'c' : '', v); if (k === 7) td.style.whiteSpace = 'pre-wrap'; tr.appendChild(td); });
+      [String(i + 1), kd(h.s.date), sortieLabel(h.s), tn[h.s.id] || '', h.r || '예정', h.ok || '', h.meas || '', h.memo || ''].forEach(function (v, k) { var td = el('td', k === 0 || k === 4 || k === 5 ? 'c' : '', v); if (k === 7) td.style.whiteSpace = 'pre-wrap'; tr.appendChild(td); });
       tb.appendChild(tr);
     });
     if (!m.hist.length) { var er = el('tr'), ec = el('td', 'blank', '아직 이 항목을 담은 시험회차가 없습니다.'); ec.colSpan = 8; er.appendChild(ec); tb.appendChild(er); }
@@ -7164,6 +7178,7 @@ Script.complete();
       if (m.open.length) { var r2 = el('tr'); r2.appendChild(el('th', '', '결과 미입력')); r2.appendChild(el('td', '', m.open.map(sortieLabel).join(', '))); nt.appendChild(r2); }
       box.appendChild(nt);
     }
+    box.appendChild(el('p', 'docend', '끝.'));
     if (mk && !pageMark) box.appendChild(el('div', 'mark bot', mk));
     printBox();
   }
@@ -7179,17 +7194,17 @@ Script.complete();
     ttl.appendChild(el('div', 'csub', sortieLabel(s)));
     head.appendChild(ttl);
     var sg = el('table', 'sign'), sr = [el('tr'), el('tr'), el('tr')], sgc = el('th', 'sg-l', '결재'); sgc.rowSpan = 3; sr[0].appendChild(sgc);
-    [['작성', pl.by, ''], ['검토', '', ''], ['승인', pl.apv, pl.apvAt]].forEach(function (q) { sr[0].appendChild(el('th', '', q[0])); sr[1].appendChild(el('td', 'sg-n', q[1] || '')); sr[2].appendChild(el('td', 'sg-d', q[2] || '')); });
+    [['작성', pl.by, ''], ['검토', '', ''], ['승인', pl.apv, pl.apvAt]].forEach(function (q) { sr[0].appendChild(el('th', '', q[0])); sr[1].appendChild(el('td', 'sg-n', q[1] || '')); sr[2].appendChild(el('td', 'sg-d', kdt(q[2]))); });
     sr.forEach(function (r) { sg.appendChild(r); }); head.appendChild(sg); box.appendChild(head);
     var dctl = el('table', 'tbl docctl'), dctr = el('tr');          /* 문서 관리 줄 : 문서번호 · 개정 · 승인 상태 · 출력 (출력한 사람까지) */
-    [['문서번호', docNo], ['개정', 'Rev ' + (s.rev || 0)], ['상태', apvOk ? '승인됨' : '미승인 초안'], ['출력', stampNow() + (state.settings.user ? ' · ' + state.settings.user : '')]].forEach(function (q) {
+    [['문서번호', docNo], ['개정', 'Rev ' + (s.rev || 0)], ['상태', apvOk ? '승인됨' : '미승인 초안'], ['출력', kdt(stampNow()) + (state.settings.user ? ' · ' + state.settings.user : '')]].forEach(function (q) {
       dctr.appendChild(el('th', '', q[0])); dctr.appendChild(el('td', q[0] === '상태' ? (apvOk ? 'ok' : 'draft') : '', q[1]));          /* 상태 칸만 초록(승인됨) · 빨강(미승인 초안) */
     });
     dctl.appendChild(dctr); box.appendChild(dctl);
     /* 1. 시험 개요 : 아래 일반사항(시험장비 · Test No. · 시험요원 · Roll Call 시각)에 없는 것만 */
     var info = el('table', 'tbl info'), eb = bizOk(s.bz) ? s.bz : bizOfId(s.ac);
     var stTxt = st(s) + (s.reason && isOff(st(s)) ? ' (' + reasonText(s) + ')' : ''), rl = resultLine(s);
-    var pairs = [['사업', eb ? bizName(eb) : '미지정', '시험일', mdw(s.date), '상태', stTxt],
+    var pairs = [['사업', eb ? bizName(eb) : '미지정', '시험일', kdw(s.date), '상태', stTxt],
       ['계획 시간', timeText(s), '브리핑', pl.brief || '', fl ? '비행번호' : '', fl ? flightNoList(s).join(' / ') : ''],
       ['Roll Call', pl.tnB || '', 'Take Off', pl.tnT || '', 'Landing', pl.tnL || '']];
     var vt = rl || goNoGo(s);          /* 판정 한 줄을 개요 맨 위에 (수행 결과, 아직 수행 전이면 Go / No-Go) */
@@ -7271,6 +7286,7 @@ Script.complete();
     var nt2 = el('table', 'tbl info'), nr = el('tr');
     var ncell = el('td', 'blank', s.result && s.result.note ? s.result.note + (evOpen(s) ? '  [결함 미종결]' : '') : ''); ncell.style.height = '42px'; ncell.style.whiteSpace = 'pre-wrap';
     nr.appendChild(ncell); nt2.appendChild(nr); box.appendChild(nt2);
+    box.appendChild(el('p', 'docend', '끝.'));          /* 공문서 : 본문(표)이 끝나면 다음 줄 왼쪽에 "끝." */
     if (mk && !pageMark) box.appendChild(el('div', 'mark bot', mk));
   }
   function showCardPreview() {
@@ -7402,7 +7418,7 @@ Script.complete();
   });
   $('bkGo').addEventListener('click', function () {
     var nd = $('bkDate').value, err = function (m) { $('bkErr').textContent = m; };
-    if (!nd || !$('bkDate').checkValidity()) { err('새 날짜를 2000 ~ 2100년 사이로 고르세요.'); return; }
+    if (!nd || !$('bkDate').checkValidity()) { err('새 날짜를 2000~2100년 사이로 고르세요.'); return; }
     if (nd === bkDay) { err('새 날짜가 원래 날짜와 같습니다.'); return; }
     var origs = bkIds.map(evById).filter(function (e) { return e && st(e) === '계획' && e.date === bkDay; }), fresh = [];
     if (!origs.length) { err('옮길 계획이 없습니다.'); return; }
@@ -7443,7 +7459,7 @@ Script.complete();
     return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
   }
   function monWeek(d) { return addDays(d, -((parseYmd(d).getDay() + 6) % 7)); }                       /* 그 주의 월요일 (집계의 주는 월~일) */
-  function weekLabel(ws) { var we = addDays(ws, 6); return ws.slice(5).replace('-', '/') + '(월) ~ ' + we.slice(5).replace('-', '/') + '(일)'; }
+  function weekLabel(ws) { var we = addDays(ws, 6); return md(ws) + '(월)~' + md(we) + '(일)'; }          /* 11. 2.(월)~11. 8.(일) */
   function flown() { return allLegs().filter(function (s) { return st(s) === '완료' && flightMinutes(s) > 0; }); }          /* 비행체마다 한 줄 (동반 AVS의 비행도 그 AVS의 기록) */
   function untimed() { return allLegs().filter(function (s) { return st(s) === '완료' && kindOf(s) === '비행' && !durMinutes(s); }); }          /* 완료한 비행인데 이 · 착륙 시각이 없어 비행시간 집계에서 빠지는 비행체 줄 */
   var untimedOpen = false;                 /* 미기록 비행 목록을 펼쳐 두었는지 (결과를 하나 넣고 돌아와도 그대로) */
@@ -7463,7 +7479,7 @@ Script.complete();
     var box = $('untimed'); box.innerHTML = ''; box.hidden = !ut.length;
     if (!ut.length) return;
     var d = el('details'), max = 30;
-    d.appendChild(el('summary', '', '⚠ 이 · 착륙 시각이 없거나 착륙이 이륙보다 일러 비행시간에 잡히지 않은 완료 비행 ' + ut.length + '건'));
+    d.appendChild(el('summary', '', '⚠ 이착륙 시각이 없거나 착륙이 이륙보다 일러 비행시간에 잡히지 않은 완료 비행 ' + ut.length + '건'));
     d.open = untimedOpen; d.addEventListener('toggle', function () { untimedOpen = d.open; });
     ut.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, max).forEach(function (s) {
       var r = el('div', 'ut-row'); r.appendChild(el('span', '', s.date + ' · ' + sortieLabel(s)));
@@ -7551,7 +7567,7 @@ Script.complete();
     } else {
       var gap = span > 60 ? 14 : span > 25 ? 7 : span > 10 ? 2 : 1;
       d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || (gap >= 7 ? 7 : 0))); if (gap < 7) d = new Date(t0); d.setHours(0, 0, 0, 0);
-      while (d.getTime() <= t1) { if (d.getTime() >= t0) ticks.push([d.getTime(), (d.getMonth() + 1) + '/' + d.getDate()]); d.setDate(d.getDate() + gap); }
+      while (d.getTime() <= t1) { if (d.getTime() >= t0) ticks.push([d.getTime(), (d.getMonth() + 1) + '. ' + d.getDate() + '.']); d.setDate(d.getDate() + gap); }
     }
     ticks.forEach(function (tk) {
       svg.appendChild(sv('line', { x1: X(tk[0]), x2: X(tk[0]), y1: m.t + ph, y2: m.t + ph + 4, stroke: '#9aa3af' }));
@@ -7585,7 +7601,7 @@ Script.complete();
     var show = function (k) {
       cur = k; var t = stops[k], dt = new Date(t);
       cross.setAttribute('x1', X(t)); cross.setAttribute('x2', X(t)); cross.setAttribute('visibility', 'visible');
-      tip.innerHTML = ''; tip.appendChild(el('b', '', dstr(dt) + ' 기준'));
+      tip.innerHTML = ''; tip.appendChild(el('b', '', kd(dstr(dt)) + ' 기준'));
       series.forEach(function (x) {
         var row = el('div'), sw = el('i'); sw.style.background = x.color;
         row.appendChild(sw); row.appendChild(el('span', 'n', x.name)); row.appendChild(el('span', 'v', o.fmt(valAt(x, t)))); tip.appendChild(row);
@@ -7684,10 +7700,10 @@ Script.complete();
       c.appendChild(el('div', 'nm', f.a.name + (bizOfAc(f.a) ? ' · ' + bizName(bizOfAc(f.a)) : '')));
       c.appendChild(el('div', 'big', hm(f.total)));
       c.appendChild(el('div', 'ln', '총 비행시간' + (f.base ? ' (기존 ' + hm(f.base) + ' 포함)' : '')));
-      c.appendChild(el('div', 'ln', '기록된 비행 ' + f.n + '회' + (f.n ? ' · 회당 평균 ' + hm(Math.round((f.total - f.base) / f.n)) : '') + (f.last ? ' · 마지막 ' + f.last.date : '')));
+      c.appendChild(el('div', 'ln', '기록된 비행 ' + f.n + '회' + (f.n ? ' · 회당 평균 ' + hm(Math.round((f.total - f.base) / f.n)) : '') + (f.last ? ' · 마지막 ' + kd(f.last.date) : '')));
       var ipo = ip[f.a.id];
       if (ipo && ipo.n) {                       /* 시험항목 완료 : 숫자 + 시험종류 색 막대 + 종류별 */
-        c.appendChild(el('div', 'ln ip-t', '시험항목 완료 ' + ipo.done + '/' + ipo.n + '건 (' + pctOf(ipo.done, ipo.n) + '%)'));
+        c.appendChild(el('div', 'ln ip-t', '시험항목 완료 ' + ipo.done + '/' + ipo.n + '건(' + pctOf(ipo.done, ipo.n) + '%)'));
         c.appendChild(typeBar(ipo)); c.appendChild(el('div', 'ln ip-k', kindsText(ipo)));
       }
       var utN = ut.filter(function (s) { return s.ac === f.a.id; }).length;
@@ -7780,7 +7796,7 @@ Script.complete();
   function lastRound(d) { var r = defRoundsText(d).map(function (e) { return e.date; }).sort(); return r.length ? r[r.length - 1] : ''; }
   var EQ_K = { avs: 'AVS', eq: '시험장비', pay: '탑재장비', etc: '기타' };
   function eqText(d) { return d.eq ? d.eq.name + (d.eq.no ? ' #' + d.eq.no : '') : ''; }
-  function holdText(d) { return d.hold ? d.hold.items.map(function (id) { var it = itemById(id); return it ? iv(it, 'no') : '(삭제된 항목)'; }).join(', ') + (d.hold.res ? ' (재개 ' + d.hold.res.at + ')' : '') : ''; }
+  function holdText(d) { return d.hold ? d.hold.items.map(function (id) { var it = itemById(id); return it ? iv(it, 'no') : '(삭제된 항목)'; }).join(', ') + (d.hold.res ? ' (재개 ' + kdt(d.hold.res.at) + ')' : '') : ''; }
   /* 결함 탭 */
   function fillSel(sel, first, vals, cur) {
     sel.innerHTML = ''; var o = el('option', '', first); o.value = ''; sel.appendChild(o);
@@ -7799,7 +7815,7 @@ Script.complete();
     $('dfEmpty').textContent = all.length ? '조건에 맞는 결함이 없습니다. 위의 고르기 상자나 검색어를 바꿔 보세요.' : '등록한 결함이 없습니다.' + (READONLY ? '' : ' 회차 결과 창의 [결함 등록]이나 위의 [+ 결함 등록]으로 적습니다.');
     list.forEach(function (d) {
       var tr = el('tr', d.cat === '1급' && defOpen(d) ? 'risk' : ''); tr.dataset.id = d.id;
-      [d.no, d.cat || '', d.status, d.sys || '', eqText(d), d.title, d.rounds.length + '회', lastRound(d), holdActive(d) ? '보류 : ' + holdText(d) : ''].forEach(function (v) { tr.appendChild(tdc(v)); });
+      [d.no, d.cat || '', d.status, d.sys || '', eqText(d), d.title, d.rounds.length + '회', lastRound(d), holdActive(d) ? '보류: ' + holdText(d) : ''].forEach(function (v) { tr.appendChild(tdc(v)); });
       tr.addEventListener('click', function () { openDef(d.id); });
       tb.appendChild(tr);
     });
@@ -7835,7 +7851,7 @@ Script.complete();
     if (!d.rounds.length) ul.appendChild(el('li', 'hint', '이어진 회차 없음'));
     d.rounds.forEach(function (rid, i) {
       var e = evById(rid), li = el('li'); if (!e) return;
-      var b = el('button', 'sm lnk', e.date + ' ' + sortieLabel(e) + (i === 0 ? ' (최초)' : ' (재발)')); b.type = 'button';
+      var b = el('button', 'sm lnk', kd(e.date) + ' ' + sortieLabel(e) + (i === 0 ? ' (최초)' : ' (재발)')); b.type = 'button';
       if ($('resDlg').open) { b.disabled = true; b.title = '결과 창을 닫은 뒤 결함 탭에서 열면 이 회차의 결과 창으로 갈 수 있습니다'; }          /* 결과 창 위에 열린 결함 창 : 결과 창을 겹쳐 열지 않음 */
       b.addEventListener('click', function () { openResult(e); });
       li.appendChild(b);
@@ -7843,9 +7859,9 @@ Script.complete();
       ul.appendChild(li);
     });
     var rs = $('dfRSel'); rs.innerHTML = ''; var o0 = el('option', '', '회차 고르기 (최근 완료 회차)'); o0.value = ''; rs.appendChild(o0);
-    sortedAll().filter(function (e) { return e.status === '완료' && d.rounds.indexOf(e.id) < 0; }).slice(-200).reverse().forEach(function (e) { var o = el('option', '', e.date + ' ' + sortieLabel(e)); o.value = e.id; rs.appendChild(o); });
+    sortedAll().filter(function (e) { return e.status === '완료' && d.rounds.indexOf(e.id) < 0; }).slice(-200).reverse().forEach(function (e) { var o = el('option', '', kd(e.date) + ' ' + sortieLabel(e)); o.value = e.id; rs.appendChild(o); });
     var on = holdActive(d), info = $('dfHoldInfo');
-    info.textContent = on ? '보류 중 : ' + holdText(d) + ' · 재개 전까지 이 항목을 담은 계획 회차의 [확인할 점]에 뜹니다' : d.hold && d.hold.res ? '지난 보류 재개 : ' + d.hold.res.at + ' · ' + d.hold.res.by + ' · ' + d.hold.res.why : '보류 없음';
+    info.textContent = on ? '보류 중: ' + holdText(d) + ' · 재개 전까지 이 항목을 담은 계획 회차의 [확인할 점]에 뜹니다' : d.hold && d.hold.res ? '지난 보류 재개: ' + kdt(d.hold.res.at) + ' · ' + d.hold.res.by + ' · ' + d.hold.res.why : '보류 없음';
     $('dfHoldWrap').hidden = on; $('dfResBox').hidden = !on || READONLY;
     var box = $('dfHoldItems'); box.innerHTML = ''; box.hidden = on || !$('dfHold').checked;
     if (!on) {
@@ -7929,7 +7945,7 @@ Script.complete();
       tr.appendChild(tdc(d.no)); tr.appendChild(tdc(d.cat || '', d.cat === '1급' ? 'risk' : '')); tr.appendChild(tdc(d.status));
       var c = tdc(d.title); c.style.minWidth = '200px'; tr.appendChild(c);
       tr.appendChild(tdc(eqText(d))); tr.appendChild(tdc(lastRound(d)));
-      tr.appendChild(tdc(holdActive(d) ? '보류 : ' + holdText(d) : ''));
+      tr.appendChild(tdc(holdActive(d) ? '보류: ' + holdText(d) : ''));
       var ac = tdc('', 'no-print');
       var ob = el('button', 'sm', '열기'); ob.type = 'button'; ob.addEventListener('click', function () { openDef(d.id); }); ac.appendChild(ob);
       if (!READONLY) {
@@ -7943,7 +7959,7 @@ Script.complete();
   var hrId = '';
   function openHoldRes(id) {
     var d = defById(id); if (!d || !holdActive(d)) return;
-    hrId = id; $('hrWhat').textContent = d.no + ' ' + d.title + '\n보류 : ' + d.hold.items.map(function (x) { var it = itemById(x); return it ? itemTitle(it) : '(삭제된 항목)'; }).join(', ');
+    hrId = id; $('hrWhat').textContent = d.no + ' ' + d.title + '\n보류: ' + d.hold.items.map(function (x) { var it = itemById(x); return it ? itemTitle(it) : '(삭제된 항목)'; }).join(', ');
     $('hrBy').value = userName(); $('hrWhy').value = ''; $('hrErr').textContent = '';
     $('hrDlg').showModal(); (($('hrBy').value ? $('hrWhy') : $('hrBy'))).focus();
   }
@@ -8012,7 +8028,7 @@ Script.complete();
   function renderScopeNote(sc) {            /* 걸러 보고 있음을 화면 · 인쇄물에 밝힘 */
     var sn = $('scopeNote'); sn.innerHTML = ''; sn.hidden = !sc.on;
     if (!sc.on) return;
-    sn.appendChild(document.createTextNode('대상 : ' + sc.label + (view.sf.charAt(0) === 'b' ? ' (AVS ' + sc.acs.length + '대 : ' + sc.acs.map(function (a) { return a.name; }).join(', ') + ')' : '') + '. 보고서 · 카드 · 그래프 · 표는 이 범위만 집계합니다.'));
+    sn.appendChild(document.createTextNode('대상: ' + sc.label + (view.sf.charAt(0) === 'b' ? ' (AVS ' + sc.acs.length + '대: ' + sc.acs.map(function (a) { return a.name; }).join(', ') + ')' : '') + '. 보고서 · 카드 · 그래프 · 표는 이 범위만 집계합니다.'));
     var cl = el('button', 'sm no-print', '전체 보기'); cl.type = 'button';
     cl.addEventListener('click', function () { view.sf = ''; renderStats(); });
     sn.appendChild(cl);
@@ -8044,7 +8060,7 @@ Script.complete();
       c.appendChild(el('div', 'big', hm(b.total)));
       c.appendChild(el('div', 'ln', '총 비행시간' + (b.base ? ' (기존 ' + hm(b.base) + ' 포함)' : '')));
       c.appendChild(el('div', 'ln', b.g.acs.length ? 'AVS ' + b.g.acs.length + '대 (' + b.g.acs.map(function (a) { return a.name; }).join(', ') + ')' : '지금 소속 AVS 없음 · 지난 실적만'));
-      c.appendChild(el('div', 'ln', '기록된 비행 ' + b.n + '회' + (b.last ? ' · 마지막 ' + b.last.date : '')));
+      c.appendChild(el('div', 'ln', '기록된 비행 ' + b.n + '회' + (b.last ? ' · 마지막 ' + kd(b.last.date) : '')));
       c.appendChild(el('div', 'ln', '완료한 시험 ' + TYPES.map(function (k) { return k + ' ' + b.done[k]; }).join(' · ')));
       box.appendChild(c);
     });
@@ -8210,7 +8226,7 @@ Script.complete();
     var ok = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }, a = ok(view.pf) ? view.pf : lastTestDay(), b = ok(view.pt) ? view.pt : a;
     return { from: a, to: b };
   }
-  function avsText(id) { var a = acById(id); return a ? a.name + (a.tail && a.tail !== a.name ? ' (' + a.tail + ')' : '') : '(삭제된 AVS)'; }
+  function avsText(id) { var a = acById(id); return a ? a.name + (a.tail && a.tail !== a.name ? '(' + a.tail + ')' : '') : '(삭제된 AVS)'; }
   function wxLines(w) {                    /* 보고용 줄 : { info 기상 · 중량 줄, warn 한계 초과 (wxJudge) } */
     var out = [], a = [], b = [], J = wxJudge(w, wxLim()), c = J.c, dd = numOrNull(w.d);
     if (rwyOf(w)) a.push('활주로 ' + rwyText(w));
@@ -8218,13 +8234,62 @@ Script.complete();
     if (w.gu != null) a.push('돌풍 ' + w.gu + ' m/s');
     if (w.t != null) a.push('기온 ' + w.t + '°C');
     if (a.length) out.push(a.join(' · '));
-    if (c) out.push(compText(c) + (c.gust ? ' (' + gustText(c) + ')' : ''));
+    if (c) out.push(compText(c) + (c.gust ? '(' + gustText(c) + ')' : ''));
     if (w.w != null) b.push('이륙중량 ' + w.w + ' kg');
     if (w.wl != null) b.push('착륙중량 ' + w.wl + ' kg');
     if (dd != null) b.push('이륙거리 ' + dd + ' m');
     if (b.length) out.push(b.join(' · '));
     return { info: out, warn: J.warn };
   }
+  /* REPORT-BEGIN : 결과 보고서 구역 (화면 · 글 · 그림 · 엑셀이 함께 씀). 바깥 이름은 FMT 구간만 씀 : tests/report.test.js 가 꺼내 시험
+     rptSecs(d) → 구역 6개 [{ key, title, empty, items: [{ t, tone, head?, sub: [{ t, tone }] }] }], 늘 같은 순서 (빈 구역도 빼지 않아 번호가 밀리지 않음)
+     tone : '' · 'warn'(빨강) · 'part'(일부 수행) · 'gray'(덧붙임) */
+  function rptVerdict(nEv, nOpen, nWarn) {          /* 한눈 판정 (5초 안에) : 미종결 결함 > 확인 필요 > 정상 */
+    return !nEv ? ['none', '시험 없음'] : nOpen ? ['bad', '⚠ 이 기간 미종결 결함 ' + nOpen + '건'] : nWarn ? ['warn', '이 기간 확인 필요 ' + nWarn + '건'] : ['ok', '✓ 정상 진행'];
+  }
+  function rptSecs(d) {
+    var line = function (t, tone) { return { t: t, tone: tone || '', sub: [] }; }, warnTone = function (t) { return t.charAt(0) === '⚠' ? 'warn' : ''; };
+    var cum = d.cum.map(function (b) {
+      var o = line(b.name + ' ' + hm(b.total) + (b.per ? '(' + d.per + ' +' + hm(b.per) + ')' : '') + (b.year ? ' · 올해 ' + hm(b.year) : ''));
+      o.sub = b.acs.map(function (a) {
+        return line(a.name + ' ' + hm(a.total) + (a.per ? '(+' + hm(a.per) + ')' : '') + (a.year ? ' · 올해 ' + hm(a.year) : '') + ' · 기록 비행 ' + a.n + '회' + (a.last ? ' · 마지막 ' + md(a.last) : '') + (a.insp && a.insp !== '-' ? ' · 다음 점검 ' + a.insp : ''), warnTone(a.insp || ''));
+      });
+      return o;
+    });
+    if (d.cum.length) cum.push(line('전체 ' + hm(d.all.total)));
+    if (d.all.pn) cum.push(line(d.per + ' 비행 ' + d.all.pn + '회 · 회당 평균 ' + hm(d.all.avg) + '(' + d.cum.reduce(function (m, b) { return m.concat(b.acs); }, []).filter(function (a) { return a.pn; }).map(function (a) { return a.name + ' ' + a.pn + '회 ' + hm(a.avg); }).join(' · ') + ')'));
+    var res = d.sorties.map(function (s) {
+      var text = (d.one ? '' : md(s.date) + ' ') + (s.no ? s.no + ' · ' : '') + s.label, o = line(s.status + ' ' + text);
+      o.head = { status: s.status, cls: s.cls, tone: s.tone, text: text };
+      s.legs.forEach(function (x) { o.sub.push(line([x.avs, x.fn, x.time, x.dur, x.wt].filter(Boolean).join(' · '))); });
+      if (s.why) o.sub.push(line('사유: ' + s.why));
+      s.items.forEach(function (x) { o.sub.push(line(x.t + (x.r ? ': ' + x.r : '') + (x.memo ? '(' + x.memo + ')' : ''), x.r && x.r !== '완료' ? 'part' : '')); });
+      s.wx.info.forEach(function (x) { o.sub.push(line(x, 'gray')); });
+      s.wx.warn.forEach(function (x) { o.sub.push(line('⚠ ' + x, 'warn')); });
+      if (s.note) o.sub.push(line(s.note.head + ': ' + s.note.t, s.note.open ? 'warn' : ''));
+      if (s.who) o.sub.push(line(s.who, 'gray'));
+      return o;
+    });
+    return [
+      { key: 'cum', title: '누적 비행시간(기존 누적 포함)', empty: '등록된 AVS가 없습니다.', items: cum },
+      { key: 'res', title: '시험 결과(' + d.pr + ')', empty: '이 기간에 시험이 없습니다.', items: res },
+      { key: 'prog', title: '시험항목 진행 현황', empty: '시험항목이 없습니다.', items: d.prog.map(function (q) { return line(q.name + ' 완료 ' + q.done + '/' + q.n + '건(' + q.pct + '%) · 진행 중 ' + q.prog + '건 · 재수행 ' + q.rerun + '건 · 미수행 ' + q.todo + '건'); }) },
+      { key: 'avs', title: 'AVS별 시험항목 완료', empty: '시험항목이 없습니다.', items: d.avsProg.map(function (q) { return line(q.name + ' 완료 ' + q.done + '/' + q.n + '건(' + q.pct + '%)' + (q.kinds ? ' · ' + q.kinds : '')); }) },
+      { key: 'todo', title: '확인 필요', empty: '확인할 사항이 없습니다.', items: d.todo.map(function (x) { return line(x, warnTone(x)); }) },
+      { key: 'next', title: '다음 시험', empty: '예정된 시험이 없습니다.', items: d.next.map(function (x) { return line(x); }) }];
+  }
+  function rptText(d) {                    /* 메신저 · 메일에 붙일 글 : 공문서 항목 기호 1. → 가. → 1) (2칸씩 들여 씀), 마지막 줄 뒤에 "  끝." · 화면의 ⚠ 는 공문서에 쓰는 ※ 로 (✓ 는 뺌) */
+    var plain = function (t) { return t.replace(/^⚠\s*/, '※ ').replace(/^✓\s*/, ''); };
+    var L = ['[' + d.title + '] ' + d.sub, '요약: [' + d.verdict[1].replace(/^[⚠✓]\s*/, '') + '] ' + d.bluf, d.kpi.map(function (k) { return k[0] + ' ' + k[1] + (k[2] ? '(' + k[2] + ')' : ''); }).join(' · ')];
+    rptSecs(d).forEach(function (s, i) {
+      L.push('', i + 1 + '. ' + s.title);
+      if (!s.items.length) L.push('  ' + s.empty);
+      s.items.forEach(function (x, g) { L.push('  ' + ko(g) + ' ' + plain(x.t)); x.sub.forEach(function (y, n) { L.push('    ' + (n + 1) + ') ' + plain(y.t)); }); });
+    });
+    L[L.length - 1] += '  끝.';
+    return L.join('\n');
+  }
+  /* REPORT-END */
   var RPT_CLS = { done: 'b3', post: 'b0 post', cancel: 'b0 cancel', over: 'b2 over', plan: 'plan' };          /* 보고서 카드의 상태 알약 (기호는 CSS ::before) */
   function reportDoc() {
     var R = reportRange(), from = R.from, to = R.to, one = from === to, yr = refDay().slice(0, 4), t0 = refDay();
@@ -8233,9 +8298,9 @@ Script.complete();
     var fl = flown().filter(inSc), fs = q0.fs, bs = q0.bs, stats = sc.on ? itemStatsOf(sc.ev) : computeItemStats(), tnm = testNoMap();
     var mins = function (l) { return l.reduce(function (m, s) { return m + flightMinutes(s); }, 0); };
     var evs = sorted(state.events.filter(function (e) { return inR(e) && sc.ev(e); })), fp = fl.filter(inR);
-    var d = { from: from, to: to, one: one, title: '시험 결과 보고' + (sc.on ? ' · ' + sc.label : ''), at: READONLY ? embedded.at : stampNow() };
-    d.pr = one ? mdw(from) : mdw(from) + ' ~ ' + mdw(to);
-    d.sub = '시험일 ' + d.pr + ' · 기준 ' + d.at;
+    var d = { from: from, to: to, one: one, title: '시험 결과 보고' + (sc.on ? ' · ' + sc.label : ''), at: kdt(READONLY ? embedded.at : stampNow()) };          /* 기준 시각 : 2026. 11. 16. 10:00 */
+    d.pr = one ? mdw(from) : mdw(from) + '~' + mdw(to);
+    d.sub = '시험일 ' + d.pr + ' · 기준 ' + d.at; d.per = one ? '시험일' : '기간';
     /* 요약 */
     var cnt = {}, ir = {}, nir = 0, acs = {}, nts = evs.filter(function (e) { return e.result && e.result.note; });
     var evIn = {}; evs.forEach(function (e) { evIn[e.id] = 1; });
@@ -8251,14 +8316,14 @@ Script.complete();
       ['시험항목 결과', nir + '건', tally(RESULTS, ir)],
       ['특이사항', nts.length + '건', pdefs.length ? '미종결 ' + pdefs.length : '']];
     var tq = traceData(sc), tj = tq.biz.reduce(function (m, g) { m.n += g.n; m.p += g.pass; m.j += g.judged; return m; }, { n: 0, p: 0, j: 0 }), tRisk = tq.reqs.filter(function (x) { return x.state === '위험'; }).length;
-    if (tj.j || tq.due || tq.reqs.length) d.kpi.push(['충족 · 진척 (누적)', tj.j ? '충족률 ' + pct(tj.p, tj.n) : '진척 ' + pct(tq.dueDone, tq.due),          /* 요구사항 · 판정 · 목표를 적은 경우만 */
+    if (tj.j || tq.due || tq.reqs.length) d.kpi.push(['충족 · 진척(누적)', tj.j ? '충족률 ' + pct(tj.p, tj.n) : '진척 ' + pct(tq.dueDone, tq.due),          /* 요구사항 · 판정 · 목표를 적은 경우만 */
       [tj.j && tq.due ? '진척 ' + pct(tq.dueDone, tq.due) : '', tq.late.length ? '지연 ' + tq.late.length + '건' : '', tRisk ? '위험 요구사항 ' + tRisk + '개' : ''].filter(Boolean).join(' · ')]);
-    var nOpen = pdefs.length;          /* 결론 먼저 (BLUF) : 보고서 맨 위 한 줄 */
-    d.bluf = (one ? mdw(from) : mdw(from) + ' ~ ' + mdw(to)) + ' 시험 ' + evs.length + '건' + (evs.length ? ' (' + tally(['완료', '결과 미입력', '계획', '연기', '취소'], cnt) + ')' : '') +
+    var nOpen = pdefs.length;          /* 결론 먼저 (BLUF) : 보고서 맨 위 한 줄. 이 기간 회차에 이어진 미종결 결함만 (확인 필요의 미종결 결함은 [대상] 전체) */
+    d.bluf = d.pr + ' 시험 ' + evs.length + '건' + (evs.length ? '(' + tally(['완료', '결과 미입력', '계획', '연기', '취소'], cnt) + ')' : '') +
       (fp.length ? ' · 비행 ' + fp.length + '회 ' + hm(mins(fp)) : '') + (nir ? ' · 시험항목 ' + tally(RESULTS, ir) : '') + ' · ' + (nOpen ? '미종결 결함 ' + nOpen + '건' : '미종결 결함 없음') + '.';
     /* 한눈 판정 (5초 안에) : 미종결 결함 > 확인 필요 > 정상. 확인 필요 = 결과 미입력 · 연기 · 취소 · 완료가 아닌 항목 결과 */
     var nWarn = (cnt['결과 미입력'] || 0) + (cnt['연기'] || 0) + (cnt['취소'] || 0) + RESULTS.slice(1).reduce(function (m, k) { return m + (ir[k] || 0); }, 0);
-    d.verdict = !evs.length ? ['none', '시험 없음'] : nOpen ? ['bad', '⚠ 미종결 결함 ' + nOpen + '건'] : nWarn ? ['warn', '이 기간 확인 필요 ' + nWarn + '건'] : ['ok', '✓ 정상 진행'];
+    d.verdict = rptVerdict(evs.length, nOpen, nWarn);
     /* 누적 비행시간 : 사업 → AVS (기존 누적 포함) */
     var maxM = Math.max.apply(null, [1].concat(bs.map(function (b) { return b.total; })));
     var sumOf = function (ids, list) { return mins(list.filter(function (s) { return ids.indexOf(s.ac) >= 0; })); };
@@ -8283,10 +8348,10 @@ Script.complete();
         var dm = durMinutes(L), w2 = wxOf(L), wt = [];
         if (i) { if (w2.w != null) wt.push('이륙 ' + w2.w + ' kg'); if (w2.wl != null) wt.push('착륙 ' + w2.wl + ' kg'); }
         return { avs: (i ? '+ ' : '') + avsText(L.ac), fn: L.result && L.result.n ? fnOf(L.ac, L.result) : '',
-          time: L.result && L.result.takeoff && L.result.landing ? L.result.takeoff + '~' + landText(L) : (i ? '' : timeText(e) + (s0 === '계획' ? ' (계획)' : '')),
+          time: L.result && L.result.takeoff && L.result.landing ? L.result.takeoff + '~' + landText(L) : (i ? '' : timeText(e) + (s0 === '계획' ? '(계획)' : '')),
           dur: dm ? (fl1 ? '비행 ' : '소요 ') + hm(dm) : '', min: dm, wt: wt.join(' · ') };
       });
-      var why = isOff(s0) ? (e.reason || '사유 미입력') + (e.reasonText ? ' (' + e.reasonText + ')' : '') : '';
+      var why = isOff(s0) ? (e.reason || '사유 미입력') + (e.reasonText ? '(' + e.reasonText + ')' : '') : '';
       var who = [e.pilot ? '시험안전책임자 ' + e.pilot : '', crewText(e)].filter(Boolean).join(' · ');
       return { id: e.id, date: e.date, color: (acById(e.ac) || {}).color || '#6b7280', status: S.label, tone: S.tone, cls: RPT_CLS[S.tone],
         no: tnm[e.id] || '', label: sortieLabel(e), legs: legs, why: why, who: who,
@@ -8297,30 +8362,35 @@ Script.complete();
     var its = state.items.filter(sc.item);
     d.prog = [['전체', its]].concat(TYPES.map(function (k) { return [k, its.filter(function (it) { return kindOf(it) === k; })]; })).filter(function (q) { return q[1].length; }).map(function (q) {
       var c = { '완료': 0, '진행중': 0, '재수행 필요': 0, '미수행': 0 }; q[1].forEach(function (it) { c[stats[it.id].status]++; });
-      return { name: q[0], n: q[1].length, done: c['완료'], prog: c['진행중'], rerun: c['재수행 필요'], todo: c['미수행'] };
+      return { name: q[0], n: q[1].length, done: c['완료'], prog: c['진행중'], rerun: c['재수행 필요'], todo: c['미수행'], pct: pctOf(c['완료'], q[1].length) };
     });
     var ip = avsItemProg();                 /* AVS별 시험항목 완료 (대상이 없는 AVS는 뺌) */
-    d.avsProg = sc.acs.map(function (a) { var o = ip[a.id]; return { name: avsText(a.id), color: a.color, n: o.n, done: o.done, k: o.k }; }).filter(function (q) { return q.n; });
+    d.avsProg = sc.acs.map(function (a) { var o = ip[a.id]; return { name: avsText(a.id), color: a.color, n: o.n, done: o.done, k: o.k, pct: pctOf(o.done, o.n) }; }).filter(function (q) { return q.n; });
+    d.avsProg.forEach(function (q) { q.kinds = kindsText(q); });
     /* 확인 필요 · 다음 시험 */
     var all = sortedAll().filter(sc.ev), ovr = all.filter(overdue), inSc0 = {}; all.forEach(function (e) { inSc0[e.id] = 1; });
     var opens = defSort(defs().filter(function (x) { return defOpen(x) && x.rounds.some(function (id) { return inSc0[id]; }); }));
     d.todo = [];
-    if (opens.length) d.todo.push('⚠ 미종결 결함 ' + opens.length + '건 : ' + opens.map(defLine).join(' ; '));
-    if (ovr.length) d.todo.push('결과 미입력 ' + ovr.length + '건 : ' + ovr.map(function (e) { return md(e.date) + ' ' + sortieLabel(e); }).join(', '));
+    if (opens.length) d.todo.push('⚠ 미종결 결함 ' + opens.length + '건: ' + opens.map(defLine).join(' ; '));
+    if (ovr.length) d.todo.push('결과 미입력 ' + ovr.length + '건: ' + ovr.map(function (e) { return md(e.date) + ' ' + sortieLabel(e); }).join(', '));
     var utp = sorted(untimed().filter(function (s) { return inR(s) && inSc(s); }));          /* 이 기간의 완료 비행 중 이 · 착륙 시각이 없는 것 : 기간 비행시간에 빠져 있음을 밝힘 (기간 밖 이전 기록은 넣지 않음) */
-    if (utp.length) d.todo.push('비행시간 미기록 ' + utp.length + '건 : ' + utp.slice(0, 8).map(function (e) { return md(e.date) + ' ' + sortieLabel(e); }).join(', ') + (utp.length > 8 ? ' 외 ' + (utp.length - 8) + '건' : '') + ' (이 · 착륙 시각이 없거나 착륙이 이륙보다 일러 비행시간에 포함되지 않음)');
-    fs.forEach(function (f) { var i = inspOf(f.a, f.total); if (i && i.cls !== 'ok') d.todo.push('⚠ 점검 ' + (i.due <= 0 ? overText(i).replace('점검 ', '') : '임박 · 다음 점검까지 ' + hm(i.due)) + ' : ' + avsText(f.a.id)); });
+    if (utp.length) d.todo.push('비행시간 미기록 ' + utp.length + '건: ' + utp.slice(0, 8).map(function (e) { return md(e.date) + ' ' + sortieLabel(e); }).join(', ') + (utp.length > 8 ? ' 외 ' + (utp.length - 8) + '건' : '') + '(이착륙 시각이 없거나 착륙이 이륙보다 일러 비행시간에 포함되지 않음)');
+    fs.forEach(function (f) { var i = inspOf(f.a, f.total); if (i && i.cls !== 'ok') d.todo.push('⚠ 점검 ' + (i.due <= 0 ? overText(i).replace('점검 ', '') : '임박 · 다음 점검까지 ' + hm(i.due)) + ': ' + avsText(f.a.id)); });
     d.next = all.filter(function (e) { return st(e) === '계획' && e.date >= t0 && !inR(e); }).slice(0, 5).map(function (e) {
       return mdw(e.date) + ' ' + timeText(e) + ' ' + acNames(e) + ' ' + kindOf(e) + (tnm[e.id] ? ' ' + tnm[e.id] : '') + (e.items.length ? ' · 항목 ' + e.items.length + '건' : '');
     });
     return d;
   }
-  function renderReport() {
-    var d = reportDoc(), box = $('rptBody'); box.innerHTML = '';
-    $('rpTitle').textContent = d.title; $('rpSub').textContent = d.sub; $('rpFrom').value = d.from; $('rpTo').value = d.to;
+  function rptPeriodBar(d) {                /* 보고서 기간 고르기 줄 : 날짜 칸 · [최근] [이번 주] [이번 달] [달력 기간] 중 지금 기간에 맞는 단추를 눌린 모양으로 */
+    $('rpFrom').value = d.from; $('rpTo').value = d.to;
     var cr = calRange(), wk0 = weekStart(refDay()), pm = monthRange(+refDay().slice(0, 4), +refDay().slice(5, 7) - 1), same = function (r) { return d.from === r.from && d.to === r.to; };
     $('rpLast').setAttribute('aria-pressed', String(!view.pf && !view.pt)); $('rpWeek').setAttribute('aria-pressed', String(same({ from: wk0, to: addDays(wk0, 6) })));
     $('rpMonth').setAttribute('aria-pressed', String(same(pm))); $('rpCal').setAttribute('aria-pressed', String(same(cr))); $('rpCal').textContent = cr.label;
+  }
+  function renderReport() {                 /* 보고서 본문 (구역은 rptSecs 한 벌) */
+    var d = reportDoc(), box = $('rptBody'); box.innerHTML = '';
+    $('rpTitle').textContent = d.title; $('rpSub').textContent = d.sub;
+    rptPeriodBar(d);
     rptFoot = d.title + ' · 시험일 ' + d.pr + ' · 기준 ' + d.at;
     var mk = state.settings.mark || '', dc = $('rptDoc'), dt = el('table', 'tbl docctl'), dr = el('tr');          /* 인쇄 : 시험카드와 같은 머리 (보안 표시 · 문서 관리 표) */
     $('rptBy').textContent = state.settings.user || '';
@@ -8328,13 +8398,14 @@ Script.complete();
     dt.appendChild(dr); dc.innerHTML = ''; dc.appendChild(dt);
     var band = !!mk && typeof CSSMarginRule === 'undefined';                    /* 쪽 여백 상자를 모르는 브라우저는 첫 쪽 위 · 마지막 쪽 아래에 띠로 */
     $('rptMarkTop').textContent = band ? mk : ''; $('rptMarkBot').textContent = band ? mk : '';
-    var h3 = function (t) { box.appendChild(el('h3', 'rh3', t)); }, td = function (tr, t, cls) { var c = el('td', cls || '', t); tr.appendChild(c); return c; };
+    var S = rptSecs(d), sec = {}; S.forEach(function (x, i) { x.no = i + 1; sec[x.key] = x; });          /* 구역 제목 · 번호 · 빈 말은 글 · 그림 · 엑셀과 한 벌 */
+    var h3 = function (k) { box.appendChild(el('h3', 'rh3', sec[k].no + '. ' + sec[k].title)); }, td = function (tr, t, cls) { var c = el('td', cls || '', t); tr.appendChild(c); return c; };
     var ks = el('div', 'rks');
     d.kpi.forEach(function (k) { var c = el('div', 'rk'); c.appendChild(el('div', 'rl', k[0])); c.appendChild(el('div', 'rv', k[1])); c.appendChild(el('div', 'rn', k[2])); ks.appendChild(c); });
     var bl = el('div', 'rbluf v-' + d.verdict[0]); bl.appendChild(el('b', 'rv-word', d.verdict[1])); bl.appendChild(el('span', 'rv-txt', d.bluf)); box.insertBefore(bl, box.firstChild);          /* 맨 위 판정 띠 : 색 · 큰 글씨 판정 + 한 줄 사실 */
     box.appendChild(ks);
     /* 누적 비행시간 */
-    h3('누적 비행시간 (기존 포함)');
+    h3('cum');
     var wrap = el('div', 'scroll'), t = el('table', 'tbl'), hr = el('tr'); t.id = 'rptCum';
     ['사업 / AVS', '누적 비행시간', '올해', d.one ? '시험일' : '기간', '회당 평균', '기록 비행', '마지막 비행', '다음 점검'].forEach(function (x) { hr.appendChild(el('th', x === '회당 평균' ? 'avgh' : '', x)); });
     hr.querySelector('.avgh').title = '이 기간의 비행 횟수와 회당 평균 비행시간';
@@ -8348,56 +8419,46 @@ Script.complete();
       t.appendChild(tr);
     };
     d.cum.forEach(function (b) { line('biz', b, b.name, true); b.acs.forEach(function (a) { line('ac', a, a.name, true); }); });
-    if (d.cum.length) line('tot', d.all, d.all.name, false); else { var er = el('tr'), ec = el('td', 'hint', '등록된 AVS가 없습니다.'); ec.colSpan = 8; er.appendChild(ec); t.appendChild(er); }
+    if (d.cum.length) line('tot', d.all, d.all.name, false); else { var er = el('tr'), ec = el('td', 'hint', sec.cum.empty); ec.colSpan = 8; er.appendChild(ec); t.appendChild(er); }
     wrap.appendChild(t); box.appendChild(wrap);
     /* 시험일의 시험 */
-    h3('시험 결과 · ' + (d.one ? mdw(d.from) : mdw(d.from) + ' ~ ' + mdw(d.to)));
+    h3('res');
     var rr = el('div', 'rres'); rr.id = 'rptRes';
-    if (!d.sorties.length) rr.appendChild(el('p', 'hint', '이 기간에 시험이 없습니다.'));
-    d.sorties.forEach(function (s) {
-      var c = el('div', 'rcard'); c.dataset.id = s.id; c.style.borderLeftColor = s.color;
-      var hd = el('div', 'rh'); hd.appendChild(el('span', 'badge ' + s.cls, s.status)); hd.appendChild(document.createTextNode(' '));          /* 글을 긁어 갈 때 상태와 제목이 붙지 않게 */
-      hd.appendChild(el('b', '', (d.one ? '' : md(s.date) + ' ') + (s.no ? s.no + ' · ' : '') + s.label)); c.appendChild(hd);
-      s.legs.forEach(function (L) { c.appendChild(el('div', 'ln', [L.avs, L.fn, L.time, L.dur, L.wt].filter(Boolean).join(' · '))); });
-      if (s.why) c.appendChild(el('div', 'ln', '사유: ' + s.why));
-      if (s.items.length) {
-        var ul = el('ul');
-        s.items.forEach(function (x) { ul.appendChild(el('li', x.r && x.r !== '완료' ? 'part' : '', x.t + (x.r ? ' : ' + x.r : '') + (x.memo ? ' (' + x.memo + ')' : ''))); });
-        c.appendChild(ul);
-      }
-      s.wx.info.forEach(function (x) { c.appendChild(el('div', 'ln gray', x)); });
-      s.wx.warn.forEach(function (x) { c.appendChild(el('div', 'ln gray warn', '⚠ ' + x)); });
-      if (s.note) c.appendChild(el('div', 'ln' + (s.note.open ? ' warn' : ''), s.note.head + ': ' + s.note.t));
-      if (s.who) c.appendChild(el('div', 'ln gray', s.who));
+    if (!d.sorties.length) rr.appendChild(el('p', 'hint', sec.res.empty));
+    sec.res.items.forEach(function (x, si) {
+      var s = d.sorties[si], c = el('div', 'rcard'); c.dataset.id = s.id; c.style.borderLeftColor = s.color;
+      var hd = el('div', 'rh'); hd.appendChild(el('span', 'rno', ko(si) + ' ')); hd.appendChild(el('span', 'badge ' + x.head.cls, x.head.status)); hd.appendChild(document.createTextNode(' '));          /* 글을 긁어 갈 때 상태와 제목이 붙지 않게 */
+      hd.appendChild(el('b', '', x.head.text)); c.appendChild(hd);
+      if (x.sub.length) { var ul = el('ul'); x.sub.forEach(function (y) { ul.appendChild(el('li', y.tone, y.t)); }); c.appendChild(ul); }          /* 줄마다 1) 2) 3) (글 · 그림과 같음) */
       rr.appendChild(c);
     });
     box.appendChild(rr);
     /* 시험항목 진행 */
-    h3('시험항목 진행 현황');
+    h3('prog');
     var pw = el('div', 'scroll'), pt = el('table', 'tbl'), ph = el('tr'); pt.id = 'rptProg';
     ['구분', '진행', '완료', '상태'].forEach(function (x) { ph.appendChild(el('th', '', x)); }); pt.appendChild(ph);
     d.prog.forEach(function (q) {
-      var tr = el('tr'), pct = Math.round(q.done * 100 / q.n);
+      var tr = el('tr'), pct = q.pct;
       td(tr, q.name); var bc = td(tr, ''), b = el('div', 'rbar'), i = el('i'); i.style.width = pct + '%'; i.style.background = '#22a05a'; b.appendChild(i); bc.appendChild(b);
-      td(tr, '완료 ' + q.done + '/' + q.n + '건 (' + pct + '%)', 'r'); td(tr, '진행중 ' + q.prog + ' · 재수행 ' + q.rerun + ' · 미수행 ' + q.todo);
+      td(tr, '완료 ' + q.done + '/' + q.n + '건(' + pct + '%)', 'r'); td(tr, '진행 중 ' + q.prog + '건 · 재수행 ' + q.rerun + '건 · 미수행 ' + q.todo + '건');
       pt.appendChild(tr);
     });
-    if (!d.prog.length) { var pe = el('tr'), pc = el('td', 'hint', '시험항목이 없습니다.'); pc.colSpan = 4; pe.appendChild(pc); pt.appendChild(pe); }
+    if (!d.prog.length) { var pe = el('tr'), pc = el('td', 'hint', sec.prog.empty); pc.colSpan = 4; pe.appendChild(pc); pt.appendChild(pe); }
     pw.appendChild(pt); box.appendChild(pw);
-    h3('AVS별 시험항목 완료');
+    h3('avs');
     var aw = el('div', 'scroll'), at = el('table', 'tbl'), ah = el('tr'); at.id = 'rptAvsProg';
     ['AVS', '진행', '완료', '종류별'].forEach(function (x) { ah.appendChild(el('th', '', x)); }); at.appendChild(ah);
     d.avsProg.forEach(function (q) {
       var tr = el('tr'); td(tr, q.name); td(tr, '').appendChild(typeBar(q));
-      td(tr, '완료 ' + q.done + '/' + q.n + '건 (' + pctOf(q.done, q.n) + '%)', 'r'); td(tr, kindsText(q));
+      td(tr, '완료 ' + q.done + '/' + q.n + '건(' + q.pct + '%)', 'r'); td(tr, q.kinds);
       at.appendChild(tr);
     });
-    if (!d.avsProg.length) { var ae = el('tr'), ac = el('td', 'hint', '시험항목이 없습니다.'); ac.colSpan = 4; ae.appendChild(ac); at.appendChild(ae); }
+    if (!d.avsProg.length) { var ae = el('tr'), ac = el('td', 'hint', sec.avs.empty); ac.colSpan = 4; ae.appendChild(ac); at.appendChild(ae); }
     aw.appendChild(at); box.appendChild(aw);
     /* 확인 필요 · 다음 시험 */
-    var ul2 = function (id, list, none) { var u = el('ul', 'rlist'); u.id = id; list.forEach(function (x) { u.appendChild(el('li', x.charAt(0) === '⚠' ? 'warn' : '', x)); }); if (!list.length) u.appendChild(el('li', 'none', none)); box.appendChild(u); };
-    h3('확인 필요'); ul2('rptTodo', d.todo, '확인할 사항이 없습니다.');
-    h3('다음 시험'); ul2('rptNext', d.next, '예정된 시험이 없습니다.');
+    var ul2 = function (id, k) { h3(k); var u = el('ul', 'rlist'); u.id = id; sec[k].items.forEach(function (x) { u.appendChild(el('li', x.tone, x.t)); }); if (!sec[k].items.length) u.appendChild(el('li', 'none', sec[k].empty)); box.appendChild(u); };
+    ul2('rptTodo', 'todo'); ul2('rptNext', 'next');
+    var end = el('p', 'docend', '끝.'); end.id = 'rptEnd'; box.appendChild(end);          /* 공문서 : 본문 끝 표시 */
   }
   ['rpFrom', 'rpTo'].forEach(function (id) {
     $(id).addEventListener('change', function () {
@@ -8414,40 +8475,9 @@ Script.complete();
   $('rpPrint').addEventListener('click', function () { $('print').click(); });
   $('rpCopy').addEventListener('click', function () { $('copyTxt').click(); });
   $('rpImg').addEventListener('click', reportImage);
-  function reportText(d) {                 /* 메신저 · 메일에 붙일 글 */
-    var per = d.one ? '시험일' : '기간', pr = d.one ? mdw(d.from) : mdw(d.from) + ' ~ ' + mdw(d.to);
-    var L = ['[' + d.title + '] ' + d.sub, '요약 : [' + d.verdict[1] + '] ' + d.bluf, d.kpi.map(function (k) { return k[0] + ' ' + k[1] + (k[2] ? ' (' + k[2] + ')' : ''); }).join(' · '), '', '■ 누적 비행시간 (기존 누적 포함)'];
-    d.cum.forEach(function (b) {
-      L.push(b.name + ' ' + hm(b.total) + (b.per ? ' (' + per + ' +' + hm(b.per) + ')' : '') + (b.year ? ' · 올해 ' + hm(b.year) : ''));
-      b.acs.forEach(function (a) {
-        L.push('  - ' + a.name + ' ' + hm(a.total) + (a.per ? ' (+' + hm(a.per) + ')' : '') + (a.year ? ' · 올해 ' + hm(a.year) : '') + ' · 기록 비행 ' + a.n + '회' + (a.last ? ' · 마지막 ' + md(a.last) : '') + (a.insp !== '-' ? ' · 다음 점검 ' + a.insp : ''));
-      });
-    });
-    if (d.cum.length) L.push('전체 ' + hm(d.all.total));
-    if (d.all.pn) L.push(per + ' 비행 ' + d.all.pn + '회 · 회당 평균 ' + hm(d.all.avg) + ' (' + d.cum.reduce(function (m, b) { return m.concat(b.acs); }, []).filter(function (a) { return a.pn; }).map(function (a) { return a.name + ' ' + a.pn + '회 ' + hm(a.avg); }).join(' · ') + ')');
-    L.push('', '■ 시험 결과 (' + pr + ')');
-    if (!d.sorties.length) L.push('이 기간에 시험이 없습니다.');
-    d.sorties.forEach(function (s, i) {
-      L.push((i + 1) + ') ' + (d.one ? '' : md(s.date) + ' ') + s.status + ' ' + (s.no ? s.no + ' · ' : '') + s.label);
-      s.legs.forEach(function (g) { L.push('   ' + [g.avs, g.fn, g.time, g.dur, g.wt].filter(Boolean).join(' · ')); });
-      if (s.why) L.push('   사유: ' + s.why);
-      s.items.forEach(function (x) { L.push('   · ' + x.t + (x.r ? ' : ' + x.r : '') + (x.memo ? ' (' + x.memo + ')' : '')); });
-      s.wx.info.forEach(function (x) { L.push('   ' + x); });
-      s.wx.warn.forEach(function (x) { L.push('   ⚠ ' + x); });
-      if (s.note) L.push('   ' + s.note.head + ': ' + s.note.t);
-      if (s.who) L.push('   ' + s.who);
-    });
-    L.push('', '■ 시험항목 진행 현황');
-    if (!d.prog.length) L.push('시험항목이 없습니다.');
-    d.prog.forEach(function (q) { L.push(q.name + ' 완료 ' + q.done + '/' + q.n + '건 (' + Math.round(q.done * 100 / q.n) + '%) · 진행중 ' + q.prog + ' · 재수행 ' + q.rerun + ' · 미수행 ' + q.todo); });
-    d.avsProg.forEach(function (q) { L.push('AVS ' + q.name + ' 완료 ' + q.done + '/' + q.n + '건 (' + pctOf(q.done, q.n) + '%) · ' + kindsText(q)); });
-    L.push('', '■ 확인 필요'); if (!d.todo.length) L.push('- 확인할 사항이 없습니다.'); d.todo.forEach(function (x) { L.push('- ' + x); });
-    L.push('', '■ 다음 시험'); if (!d.next.length) L.push('- 예정된 시험이 없습니다.'); d.next.forEach(function (x) { L.push('- ' + x); });
-    return L.join('\n');
-  }
   /* 보고 그림 : 메신저로 바로 보내는 한 장. 문서(reportDoc)를 캔버스에 직접 그림 (휴대폰 화면에서 읽히도록 폭 720에 글자를 크게) */
   function reportImage() {
-    var d = reportDoc(), W = 720, P = 24, CW = W - P * 2, INK = '#1a2233', SUB = '#5a6578', LINE = '#e1e6ee', BAD = '#bd2b25', OK = '#166534', TRACK = '#eef1f6';
+    var d = reportDoc(), sec = {}, W = 720, P = 24, CW = W - P * 2, INK = '#1a2233', SUB = '#5a6578', LINE = '#e1e6ee', BAD = '#bd2b25', OK = '#166534', TRACK = '#eef1f6';
     var FONT = '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif', cv = document.createElement('canvas'), cx = cv.getContext('2d');
     if (!cx) { notice('그림을 만들지 못했습니다.'); return; }
     var layout = function (draw) {          /* 같은 배치를 두 번 : 처음에는 높이만 재고, 다음에 그림 */
@@ -8471,7 +8501,10 @@ Script.complete();
         return out;
       };
       var para = function (t, x, px, bold, color, w, lh) { wrap(t, px, bold, w).forEach(function (ln) { text(ln, x, y, px, bold, color); y += lh; }); };
-      var head = function (t, sub) { y += 10; text(t, P, y, 17, true); if (sub) text(sub, W - P, y + 4, 11, false, SUB, 'right'); y += 28; };
+      rptSecs(d).forEach(function (x, i) { x.no = i + 1; sec[x.key] = x; });          /* 구역 제목 · 번호 · 빈 말은 화면 · 글 · 엑셀과 한 벌 (빈 구역도 그려 번호가 밀리지 않음) */
+      var head = function (k, sub) { y += 10; text(sec[k].no + '. ' + sec[k].title, P, y, 17, true); if (sub) text(sub, W - P, y + 4, 11, false, SUB, 'right'); y += 28; };
+      var none = function (k) { text(sec[k].empty, P, y, 14, false, SUB); y += 26; };
+      var TONE = { warn: BAD, part: '#b45309', gray: SUB };
       /* 제목 · 시험일 */
       text(d.title, P, y, 26, true); text('기준 ' + d.at, W - P, y + 10, 12, false, SUB, 'right'); y += 36;
       text('시험일 ' + d.pr, P, y, 15, true, SUB); y += 28;
@@ -8495,7 +8528,7 @@ Script.complete();
       if (draw) { cx.strokeStyle = LINE; d.kpi.forEach(function (k, i) { cx.strokeRect(P + i * (kw + 8) + .5, ky + .5, kw - 1, kh + 6); }); }
       y += kh + 14;
       /* 누적 비행시간 : 사업 → AVS */
-      head('누적 비행시간 (사업별 · AVS별)', '기존 누적 포함 · 막대는 서로 비교');
+      head('cum', '사업 → AVS · 막대는 서로 비교');
       var per = d.one ? '시험일' : '기간', perTx = function (o) { return o.per ? per + ' +' + hm(o.per) + (o.pn ? ' (' + o.pn + '회 · 회당 평균 ' + hm(o.avg) + ')' : '') : ''; };          /* 기간 비행 횟수 · 회당 평균 : 화면 · 글 · 엑셀과 같은 수치 */
       var note = function (o) { return [o.base ? '기존 ' + hm(o.base) : '', o.year ? '올해 ' + hm(o.year) : '', perTx(o)].filter(Boolean).join(' · '); };
       d.cum.forEach(function (b) {
@@ -8510,39 +8543,35 @@ Script.complete();
         });
         y += 6;
       });
-      if (!d.cum.length) { text('등록된 AVS가 없습니다.', P, y, 14, false, SUB); y += 24; }
+      if (!d.cum.length) none('cum');
       else { rect(P, y, CW, 1, LINE); y += 8; text('전체 ' + hm(d.all.total), P, y, 15, true); text([d.all.year ? '올해 ' + hm(d.all.year) : '', perTx(d.all)].filter(Boolean).join(' · '), W - P, y + 2, 12, false, SUB, 'right'); y += 28; }
       /* 시험 결과 */
-      head('시험 결과 · ' + d.pr, d.sorties.length + '건');
-      if (!d.sorties.length) { text('이 기간에 시험이 없습니다.', P, y, 14, false, SUB); y += 26; }
-      d.sorties.forEach(function (s) {
-        var y0 = y, tx = P + 14, tw = CW - 24, sc2 = s.tone === 'done' ? OK : s.tone === 'over' ? BAD : SUB; y += 8;
-        text(s.status, tx, y, 12, true, sc2); font(12, true); var sw = draw ? cx.measureText(s.status).width : 0;
-        para((d.one ? '' : md(s.date) + ' ') + (s.no ? s.no + ' · ' : '') + s.label, tx + (draw ? sw : 36) + 8, 14, true, INK, tw - (draw ? sw : 36) - 8, 20);
-        s.legs.forEach(function (g) { para([g.avs, g.fn, g.time, g.dur, g.wt].filter(Boolean).join(' · '), tx, 13, false, INK, tw, 18); });
-        if (s.why) para('사유: ' + s.why, tx, 13, false, INK, tw, 18);
-        s.items.forEach(function (x) { para('· ' + x.t + (x.r ? ' : ' + x.r : '') + (x.memo ? ' (' + x.memo + ')' : ''), tx, 13, false, x.r && x.r !== '완료' ? '#b45309' : INK, tw, 18); });
-        s.wx.info.forEach(function (x) { para(x, tx, 12, false, SUB, tw, 17); });
-        s.wx.warn.forEach(function (x) { para('⚠ ' + x, tx, 12, true, BAD, tw, 17); });
-        if (s.note) para(s.note.head + ': ' + s.note.t, tx, 13, s.note.open, s.note.open ? BAD : INK, tw, 18);
-        if (s.who) para(s.who, tx, 12, false, SUB, tw, 17);
+      head('res', d.sorties.length + '건');
+      if (!d.sorties.length) none('res');
+      sec.res.items.forEach(function (x, si) {
+        var s = d.sorties[si], y0 = y, tx = P + 14, tw = CW - 24, sc2 = s.tone === 'done' ? OK : s.tone === 'over' ? BAD : SUB; y += 8;
+        var st0 = ko(si) + ' ' + x.head.status;
+        text(st0, tx, y, 12, true, sc2); font(12, true); var sw = draw ? cx.measureText(st0).width : 0;
+        para(x.head.text, tx + (draw ? sw : 56) + 8, 14, true, INK, tw - (draw ? sw : 56) - 8, 20);
+        x.sub.forEach(function (z, n) { para(n + 1 + ') ' + z.t, tx, z.tone === 'gray' ? 12 : 13, z.tone === 'warn', TONE[z.tone] || INK, tw, z.tone === 'gray' ? 17 : 18); });          /* 줄마다 1) 2) 3) (화면 · 글과 같음) */
         y += 8;
         if (draw) { cx.strokeStyle = LINE; cx.strokeRect(P + .5, y0 + .5, CW - 1, y - y0 - 1); cx.fillStyle = s.color; cx.fillRect(P, y0, 5, y - y0); }
         y += 8;
       });
       /* 시험항목 진행 */
-      head('시험항목 진행 현황');
-      if (!d.prog.length) { text('시험항목이 없습니다.', P, y, 14, false, SUB); y += 26; }
+      head('prog');
+      if (!d.prog.length) none('prog');
       d.prog.forEach(function (q) {
-        var pct = Math.round(q.done * 100 / q.n);
+        var pct = q.pct;
         text(q.name, P, y, 14, true); rect(P + 56, y + 5, 230, 9, TRACK); rect(P + 56, y + 5, 230 * pct / 100, 9, '#22a05a');
-        text('완료 ' + q.done + '/' + q.n + '건 (' + pct + '%)', P + 300, y, 14, true); y += 20;
-        text('진행중 ' + q.prog + ' · 재수행 ' + q.rerun + ' · 미수행 ' + q.todo, P + 56, y, 12, false, SUB); y += 22;
+        text('완료 ' + q.done + '/' + q.n + '건(' + pct + '%)', P + 300, y, 14, true); y += 20;
+        text('진행 중 ' + q.prog + '건 · 재수행 ' + q.rerun + '건 · 미수행 ' + q.todo + '건', P + 56, y, 12, false, SUB); y += 22;
       });
       /* AVS별 시험항목 완료 : 막대는 시험종류 색으로 쌓음 (달력 · 화면 보고서와 같은 색) */
-      if (d.avsProg.length) {
-        var TC = ['#2f7d6b', '#b7791f', '#6d4fd8'];
-        head('AVS별 시험항목 완료');
+      var TC = ['#2f7d6b', '#b7791f', '#6d4fd8'];
+      head('avs');
+      if (!d.avsProg.length) none('avs');
+      else {
         if (draw) { var lx = W - P; for (var ti = TYPES.length - 1; ti >= 0; ti--) { font(11, false); lx -= cx.measureText(TYPES[ti]).width; text(TYPES[ti], lx, y - 24, 11, false, SUB); lx -= 14; rect(lx, y - 22, 10, 10, TC[ti]); lx -= 10; } }
         d.avsProg.forEach(function (q) {
           var bx = P + 150, bw = 230, cx0 = bx;
@@ -8550,17 +8579,17 @@ Script.complete();
           rect(P, y + 3, 10, 10, q.color); text(q.name, P + 16, y, fit(q.name, 14, true, CW - 16), true); if (lone) y += 20;
           rect(bx, y + 5, bw, 9, TRACK);
           TYPES.forEach(function (k, ti) { var w = bw * q.k[k].done / q.n; if (w > 0) { rect(cx0, y + 5, w, 9, TC[ti]); cx0 += w; } });
-          text('완료 ' + q.done + '/' + q.n + '건 (' + pctOf(q.done, q.n) + '%)', bx + bw + 14, y, 14, true); y += 20;
-          para(kindsText(q), bx, 12, false, SUB, CW - 150, 17); y += 5;
+          text('완료 ' + q.done + '/' + q.n + '건(' + q.pct + '%)', bx + bw + 14, y, 14, true); y += 20;
+          para(q.kinds, bx, 12, false, SUB, CW - 150, 17); y += 5;
         });
       }
       /* 확인 필요 · 다음 시험 */
-      head('확인 필요');
-      if (!d.todo.length) { text('확인할 사항이 없습니다.', P, y, 14, false, SUB); y += 24; }
-      d.todo.forEach(function (x) { para(x, P, 13, false, x.charAt(0) === '⚠' ? BAD : INK, CW, 19); y += 4; });
-      head('다음 시험');
-      if (!d.next.length) { text('예정된 시험이 없습니다.', P, y, 14, false, SUB); y += 24; }
-      d.next.forEach(function (x) { para('· ' + x, P, 13, false, INK, CW, 19); y += 2; });
+      ['todo', 'next'].forEach(function (k) {
+        head(k);
+        if (!sec[k].items.length) none(k);
+        sec[k].items.forEach(function (x, i) { para(ko(i) + ' ' + x.t, P, 13, false, TONE[x.tone] || INK, CW, 19); y += 3; });
+      });
+      y += 4; text('끝.', P, y, 14, true); y += 22;          /* 공문서 : 본문 끝 표시 */
       y += 10; text('시험 일정 관리 · 출력 ' + d.at, P, y, 11, false, '#9aa4b2'); y += 18;
       return y + P;
     };
@@ -8574,27 +8603,27 @@ Script.complete();
     }, 'image/png');
   }
   function reportCsvRows(d) {              /* 엑셀 : 집계 CSV의 맨 앞에 */
-    var pr = d.one ? mdw(d.from) : mdw(d.from) + ' ~ ' + mdw(d.to);
-    var R = [[d.title, d.sub], [], ['누적 비행시간 (기존 포함)'], ['사업 / AVS', '누적 비행시간', '기존 누적', '올해', d.one ? '시험일' : '기간', '기록 비행', '마지막 비행', '다음 점검', '기간 횟수', '회당 평균']];
+    var sec = {}; rptSecs(d).forEach(function (x) { sec[x.key] = x; });          /* 구역 제목은 화면 · 글 · 그림과 한 벌 (엑셀은 자료라 번호 없이) */
+    var R = [[d.title, d.sub], [], [sec.cum.title], ['사업 / AVS', '누적 비행시간', '기존 누적', '올해', d.one ? '시험일' : '기간', '기록 비행', '마지막 비행', '다음 점검', '기간 횟수', '회당 평균']];
     var line = function (o) { return [o.name, hm(o.total), o.base ? hm(o.base) : '', o.year ? hm(o.year) : '', o.per ? hm(o.per) : '', o.n, o.last, o.insp, o.pn, o.avg ? hm(o.avg) : '']; };
     d.cum.forEach(function (b) { R.push(line(b)); b.acs.forEach(function (a) { R.push(line(a)); }); });
     if (d.cum.length) R.push(line(d.all));
-    R.push([], ['시험 결과 · ' + pr], ['날짜', '시험번호', '시험', '상태', 'AVS', '비행번호', '시간', '비행시간', '시험항목 결과', '기상 · 중량', '특이사항']);
+    R.push([], [sec.res.title], ['날짜', '시험번호', '시험', '상태', 'AVS', '비행번호', '시간', '비행시간', '시험항목 결과', '기상 · 중량', '특이사항']);
     d.sorties.forEach(function (s) {
       var sp = [s.why ? '사유: ' + s.why : '', s.note ? s.note.t + (s.note.open ? ' [결함 미종결]' : '') : ''].filter(Boolean).join(' / ');
       s.legs.forEach(function (g, i) {
         R.push([s.date, s.no, s.label, s.status, g.avs.replace(/^\+ /, ''), g.fn, g.time, g.min ? hm(g.min) : '',
-          i ? '' : s.items.map(function (x) { return x.t + (x.r ? ' : ' + x.r : '') + (x.memo ? ' (' + x.memo + ')' : ''); }).join(' ; '), i ? '' : s.wx.info.concat(s.wx.warn.map(function (x) { return '⚠ ' + x; })).join(' / '), i ? '' : sp]);
+          i ? '' : s.items.map(function (x) { return x.t + (x.r ? ': ' + x.r : '') + (x.memo ? '(' + x.memo + ')' : ''); }).join(' ; '), i ? '' : s.wx.info.concat(s.wx.warn.map(function (x) { return '⚠ ' + x; })).join(' / '), i ? '' : sp]);
       });
     });
-    R.push([], ['시험항목 진행 현황'], ['구분', '완료', '전체', '완료율', '진행중', '재수행', '미수행']);
-    d.prog.forEach(function (q) { R.push([q.name, q.done, q.n, Math.round(q.done * 100 / q.n) + '%', q.prog, q.rerun, q.todo]); });
+    R.push([], [sec.prog.title], ['구분', '완료', '전체', '완료율', '진행중', '재수행', '미수행']);
+    d.prog.forEach(function (q) { R.push([q.name, q.done, q.n, q.pct + '%', q.prog, q.rerun, q.todo]); });
     if (d.avsProg.length) {
-      R.push([], ['AVS별 시험항목 완료'], ['AVS', '완료', '대상', '완료율'].concat(TYPES));
-      d.avsProg.forEach(function (q) { R.push([q.name, q.done, q.n, pctOf(q.done, q.n) + '%'].concat(TYPES.map(function (k) { return q.k[k].n ? q.k[k].done + '/' + q.k[k].n : ''; }))); });
+      R.push([], [sec.avs.title], ['AVS', '완료', '대상', '완료율'].concat(TYPES));
+      d.avsProg.forEach(function (q) { R.push([q.name, q.done, q.n, q.pct + '%'].concat(TYPES.map(function (k) { return q.k[k].n ? q.k[k].done + '/' + q.k[k].n : ''; }))); });
     }
-    d.todo.forEach(function (x) { R.push(['확인 필요', x]); });
-    d.next.forEach(function (x) { R.push(['다음 시험', x]); });
+    d.todo.forEach(function (x) { R.push([sec.todo.title, x]); });
+    d.next.forEach(function (x) { R.push([sec.next.title, x]); });
     R.push([]);
     return R;
   }
@@ -8646,7 +8675,7 @@ Script.complete();
       var open = function () {
         var nx = tr.nextSibling; if (nx && nx.classList.contains('pdet')) { nx.remove(); bt.setAttribute('aria-expanded', 'false'); return; }
         var dt = el('tr', 'pdet'), c = el('td'); c.colSpan = PILOT_HEAD.length;
-        c.textContent = r.list.length ? r.list.map(function (x) { return x.date + ' · ' + sortieLabel(x.e) + ' · ' + x.role + ' · 비행 ' + hm(x.fly) + ' · 점검 ' + (x.chk == null ? '-' : hm(x.chk)) + (x.to ? ' · 이륙' : '') + (x.ld ? ' · 착륙' : '') + (x.manual ? ' · 수기' : ''); }).join('\n') : '이 기간에 비행 기록이 없습니다.';
+        c.textContent = r.list.length ? r.list.map(function (x) { return kd(x.date) + ' · ' + sortieLabel(x.e) + ' · ' + x.role + ' · 비행 ' + hm(x.fly) + ' · 점검 ' + (x.chk == null ? '-' : hm(x.chk)) + (x.to ? ' · 이륙' : '') + (x.ld ? ' · 착륙' : '') + (x.manual ? ' · 수기' : ''); }).join('\n') : '이 기간에 비행 기록이 없습니다.';
         c.style.whiteSpace = 'pre-line'; dt.appendChild(c); tr.parentNode.insertBefore(dt, tr.nextSibling); bt.setAttribute('aria-expanded', 'true');
       };
       bt.addEventListener('click', open);
@@ -8731,7 +8760,7 @@ Script.complete();
       row.appendChild(name); row.appendChild(memo);
       [['pf', 'PPC 비행'], ['pc', 'PPC 점검'], ['sf', 'SPC 비행'], ['sc', 'SPC 점검']].forEach(function (F) {
         var i = el('input', 'ppl-' + F[0]); i.type = 'number'; i.min = '0'; i.step = '0.1'; i.value = p[F[0]] != null ? p[F[0]] : ''; i.placeholder = 'h';
-        i.title = '도입 전 ' + F[1] + '시간(h) : 이 프로그램을 쓰기 전까지의 누적'; i.setAttribute('aria-label', p.name + ' ' + i.title);
+        i.title = '도입 전 ' + F[1] + '시간(h): 이 프로그램을 쓰기 전까지의 누적'; i.setAttribute('aria-label', p.name + ' ' + i.title);
         i.addEventListener('change', function () { var v = numOrNull(i.value); v = v != null && v >= 0 ? Math.round(v * 100) / 100 : null; mutate('', function () { var o = me(); if (v == null) delete o[F[0]]; else o[F[0]] = v; }); });
         row.appendChild(i);
       });
@@ -8800,7 +8829,7 @@ Script.complete();
           renderAcList();
         });
       });
-      var TITLES = { baseH: '기존 누적 비행시간(h) : 이 프로그램을 쓰기 전까지의 누적', inspInt: '점검 주기(h) : 비행시간 기준', inspAt: '마지막 점검을 한 시점의 누적 비행시간(h)' };
+      var TITLES = { baseH: '기존 누적 비행시간(h): 이 프로그램을 쓰기 전까지의 누적', inspInt: '점검 주기(h): 비행시간 기준', inspAt: '마지막 점검을 한 시점의 누적 비행시간(h)' };
       var numIn = function (key, cls, title) {
         var i = el('input', cls); i.type = 'number'; i.min = '0'; i.step = '0.1'; i.title = TITLES[key]; i.placeholder = title; i.setAttribute('aria-label', a.name + ' ' + TITLES[key]);
         i.value = a[key] != null ? a[key] : '';
@@ -8816,13 +8845,13 @@ Script.complete();
       fillSelect(bz, bizOpts(), bizOfAc(a));
       bz.addEventListener('change', function () { var v = bz.value; mutate('', function () { setBiz(acById(id), v); }); });
       var tail = el('input', 'ac-tail'); tail.type = 'text'; tail.maxLength = 24; tail.value = a.tail || ''; tail.placeholder = '기체번호';
-      tail.title = '기체번호(tail) : flight 번호의 앞부분 (비우면 AVS 이름)'; tail.setAttribute('aria-label', a.name + ' 기체번호');
+      tail.title = '기체번호(tail): flight 번호의 앞부분 (비우면 AVS 이름)'; tail.setAttribute('aria-label', a.name + ' 기체번호');
       tail.addEventListener('change', function () {
         var v = cleanTail(tail.value); tail.value = v;
         mutate('', function () { var o = acById(id); if (v) o.tail = v; else delete o.tail; });
       });
       var f0 = el('input', 'ac-fn0'); f0.type = 'number'; f0.min = '0'; f0.step = '1'; f0.value = a.fn0 != null ? a.fn0 : ''; f0.placeholder = '횟수';
-      f0.title = '시작 이륙횟수 : 이 프로그램을 쓰기 전까지 그 기체의 누적 이륙 횟수 (첫 비행이 이 값 + 1번)'; f0.setAttribute('aria-label', a.name + ' 시작 이륙횟수');
+      f0.title = '시작 이륙횟수: 이 프로그램을 쓰기 전까지 그 기체의 누적 이륙 횟수 (첫 비행이 이 값 + 1번)'; f0.setAttribute('aria-label', a.name + ' 시작 이륙횟수');
       f0.addEventListener('change', function () {
         var n = numOrNull(f0.value), v = n != null ? Math.floor(n) : 0; f0.value = v >= 1 ? v : '';
         mutate('', function () { var o = acById(id); if (v >= 1) o.fn0 = v; else delete o.fn0; });
@@ -8939,33 +8968,33 @@ Script.complete();
     if (!e.pilot && !p.lead) { blank.lead = true; miss.push('시험안전책임자'); }
     cx.crew.forEach(function (c) { if (c.lack.length) miss.push((c.eq ? c.eq + ' ' : '') + c.lack.join(' · ')); });
     GEN_BLANK.forEach(function (q) { if (!p[q[0]]) { blank[q[0]] = true; miss.push(q[1]); } });
-    PLAN_GEN[0][1].forEach(function (F) { if (p[F[0]] && num(F[0]) === null) warn.push('"' + F[1].replace(/ *\(.*$/, '') + '"은 숫자로 입력하세요 (예 24.5) : ' + p[F[0]]); });
-    if (num('cg') !== null && num('cg') > 100) warn.push('C.G ' + p.cg + ' % MAC : 0 ~ 100 범위를 벗어났습니다.');
-    if (num('ew') !== null && num('ew') <= 0) warn.push('기준중량이 ' + p.ew + ' kg 입니다 : 비행체 중량이 연료량 + 제빙액보다 커야 합니다.');
+    PLAN_GEN[0][1].forEach(function (F) { if (p[F[0]] && num(F[0]) === null) warn.push('"' + F[1].replace(/ *\(.*$/, '') + '"은 숫자로 입력하세요 (예 24.5): ' + p[F[0]]); });
+    if (num('cg') !== null && num('cg') > 100) warn.push('C.G ' + p.cg + ' % MAC: 0~100 범위를 벗어났습니다.');
+    if (num('ew') !== null && num('ew') <= 0) warn.push('기준중량이 ' + p.ew + ' kg 입니다: 비행체 중량이 연료량 + 제빙액보다 커야 합니다.');
     if (cx.people.length) {                                           /* 명부를 쓰면 : 명부에 없는 조종사 이름 (잘못 친 이름은 시간이 따로 쌓임) */
       var nr = cx.pilots.filter(function (n) { return cx.people.indexOf(n) < 0; });
-      if (nr.length) warn.push('명부에 없는 조종사 : ' + nr.join(' · ') + ' ([시험장비 관리] 시험요원 명부에 넣거나 이름을 고치세요)');
+      if (nr.length) warn.push('명부에 없는 조종사: ' + nr.join(' · ') + ' ([시험장비 관리] 시험요원 명부에 넣거나 이름을 고치세요)');
     }
     if (cx.st === '계획') {                                          /* 보류 중인 항목 · 이 회차 AVS 에 종결 전 1급 결함 : 앞으로 할 회차에만 */
-      if (cx.holds.length) warn.push('보류 중인 시험항목 : ' + cx.holds.map(function (h) { return h.item + ' (' + h.no + ' ' + h.title + ')'; }).join(' · ') + '. 결함 탭이나 집계 탭에서 재개하기 전에는 수행하지 마세요');
-      if (cx.c1.length) warn.push('종결 전 1급 결함 : ' + cx.c1.map(function (d) { return d.no + ' ' + d.eq + ' ' + d.title + ' (' + d.status + ')'; }).join(' · '));
+      if (cx.holds.length) warn.push('보류 중인 시험항목: ' + cx.holds.map(function (h) { return h.item + ' (' + h.no + ' ' + h.title + ')'; }).join(' · ') + '. 결함 탭이나 집계 탭에서 재개하기 전에는 수행하지 마세요');
+      if (cx.c1.length) warn.push('종결 전 1급 결함: ' + cx.c1.map(function (d) { return d.no + ' ' + d.eq + ' ' + d.title + ' (' + d.status + ')'; }).join(' · '));
     }
-    if (cx.pre.length) warn.push('선행 항목이 끝나지 않은 시험항목 (빌드업 순서) : ' + cx.pre.join(' · '));
+    if (cx.pre.length) warn.push('선행 항목이 끝나지 않은 시험항목 (빌드업 순서): ' + cx.pre.join(' · '));
     var av = cx.av;
     if (av) {                                                         /* AVS별 한계값(시험장비 관리에서 등록)이 있으면 견줌 */
       if (av.mtow != null && num('pw') !== null && num('pw') > av.mtow) warn.push('비행체 중량 ' + p.pw + ' kg 이 ' + av.name + ' 최대 이륙중량(MTOW) ' + av.mtow + ' kg 을 넘습니다.');
       if (av.cgf != null && num('cg') !== null && num('cg') < av.cgf) warn.push('C.G ' + p.cg + ' % MAC 이 ' + av.name + ' 앞쪽 한계 ' + av.cgf + ' % MAC 보다 앞입니다.');
       if (av.cga != null && num('cg') !== null && num('cg') > av.cga) warn.push('C.G ' + p.cg + ' % MAC 이 ' + av.name + ' 뒤쪽 한계 ' + av.cga + ' % MAC 보다 뒤입니다.');
     }
-    if (p.airTo && e.date && p.airTo < e.date) warn.push('공역 승인이 시험일 ' + e.date + ' 보다 먼저 만료됩니다 (만료 ' + p.airTo + ').');
+    if (p.airTo && e.date && p.airTo < e.date) warn.push('공역 승인이 시험일 ' + kd(e.date) + ' 보다 먼저 만료됩니다 (만료 ' + kd(p.airTo) + ').');
     cx.crew.forEach(function (c) {
       var seen = {}, dup = [];
       CREW_FORM.forEach(function (R) { var v = c.roles[R[0]]; if (v) { if (seen[v]) dup.push(v); seen[v] = 1; } });
-      if (dup.length) warn.push((c.eq ? c.eq + ' 인원 : ' : '인원 : ') + dup.join(', ') + ' 이(가) 두 역할에 적혀 있습니다.');
+      if (dup.length) warn.push((c.eq ? c.eq + ' 인원: ' : '인원: ') + dup.join(', ') + ' 이(가) 두 역할에 적혀 있습니다.');
     });
-    if (cx.noNo.length) warn.push('번호를 고르지 않은 장비 : ' + cx.noNo.join(', '));
+    if (cx.noNo.length) warn.push('번호를 고르지 않은 장비: ' + cx.noNo.join(', '));
     var tt = { tnB: 'Roll Call', tnT: 'Take Off', tnL: 'Landing' }, tbad = false;          /* 시각 칸(Roll Call · Take Off · Landing) : 24시간 시각이 아니면 알리고, 순서와 계획 시간을 견줌 */
-    Object.keys(tt).forEach(function (k) { if (p[k] && normTime24(p[k]) !== p[k]) { tbad = true; warn.push('"' + tt[k] + '"은 24시간 시각으로 입력하세요 (예 09:30) : ' + p[k]); } });
+    Object.keys(tt).forEach(function (k) { if (p[k] && normTime24(p[k]) !== p[k]) { tbad = true; warn.push('"' + tt[k] + '"은 24시간 시각으로 입력하세요 (예 09:30): ' + p[k]); } });
     if (!tbad && !cx.night) {                                         /* 자정을 넘는 야간 시험은 순서 · 범위를 따지지 않음 */
       if (p.tnB && p.tnT && p.tnB > p.tnT) warn.push('Roll Call 시각 ' + p.tnB + ' 이 Take Off 시각 ' + p.tnT + ' 보다 늦습니다.');
       if (p.tnT && p.tnL && p.tnT >= p.tnL) warn.push('Take Off 시각 ' + p.tnT + ' 이 Landing 시각 ' + p.tnL + ' 보다 늦거나 같습니다.');
@@ -8994,7 +9023,7 @@ Script.complete();
   function limNote(e, always) {                     /* 한계값을 등록하지 않은 AVS는 그 점검을 못 했다고 알림 (빈 글 = 모두 등록됨) */
     var a = acById(e.ac), p = cleanPlan(e.plan); if (!a || (!always && !p.pw && !p.cg)) return '';          /* 시험카드(always)는 늘 적음 */          /* 중량 · C.G 를 적었을 때만 (적지 않았으면 점검할 것도 없음) */
     var miss = [a.mtow == null ? 'MTOW' : '', a.cgf == null || a.cga == null ? 'C.G' : ''].filter(Boolean);
-    return miss.length ? a.name + ' : ' + miss.join(' · ') + ' 한계가 등록되지 않아 그 점검은 하지 않았습니다 ([시험장비 관리]에서 등록).' : '';
+    return miss.length ? a.name + ': ' + miss.join(' · ') + ' 한계가 등록되지 않아 그 점검은 하지 않았습니다 ([시험장비 관리]에서 등록).' : '';
   }
   function crewRoles(c, sep) { return CREW_ROLES.filter(function (R) { return c[R[0]]; }).map(function (R) { return R[2] + ' ' + c[R[0]]; }).join(sep); }
   function crewText(e) { return crewList(e).map(function (p) { return p[0] + ' ' + crewRoles(p[1], ' · '); }).join(' / '); }          /* 'LCS 통제 최 · 주 김 · 부 박 · SOC 이 / MCS 주 정' */
@@ -9044,7 +9073,7 @@ Script.complete();
   function eqRowEl(i) {
     var eq = equipList()[i], row = el('div', 'eqrow'); row.dataset.i = i;
     var name = el('input', 'eq-name'); name.type = 'text'; name.value = eq.name; name.maxLength = 30; name.setAttribute('aria-label', '장비 이름'); name.placeholder = '장비 이름';
-    var nos = el('input', 'eq-nos'); nos.type = 'text'; nos.value = eq.nos.join(', '); nos.setAttribute('aria-label', eq.name + ' 번호'); nos.placeholder = '번호 (쉼표로 구분 : 1, 2, 3)';
+    var nos = el('input', 'eq-nos'); nos.type = 'text'; nos.value = eq.nos.join(', '); nos.setAttribute('aria-label', eq.name + ' 번호'); nos.placeholder = '번호 (쉼표로 구분: 1, 2, 3)';
     var nUse = cfgUsed(eq.name), use = el('span', 'eq-use', nUse ? '시험회차 ' + nUse + '건' : '');
     var perNo = eq.nos.map(function (no) {                    /* 번호별로 쓰인 시험회차 수는 마우스를 올리면 보임 */
       return no + ' → ' + state.events.filter(function (e) { return e.cfg && Object.prototype.hasOwnProperty.call(e.cfg, eq.name) && String(e.cfg[eq.name]).toLowerCase() === no.toLowerCase(); }).length + '건';
@@ -9305,19 +9334,19 @@ Script.complete();
     var age = fwxAge(j), g = new Date(Date.parse(j.generated)), line = el('div');
     var hs = Array.isArray(j.hours) && j.hours.length ? j.hours : null, hEnd = hs && new Date(Date.parse(hs[hs.length - 1].t) + 3600000);
     if (!r || r.none) line.appendChild(el('span', 'fs', '이 시각은 판정 범위 밖입니다 (' + (hs ? '판정은 ' + (hEnd.getMonth() + 1) + '/' + hEnd.getDate() + ' ' + pad(hEnd.getHours()) + ':00 까지 · 지금부터 ' + (hs.length % 24 ? hs.length + '시간' : hs.length / 24 + '일')
-      : '판정 시간대 : ' + j.windows.map(function (w) { return w.start.slice(5, 16).replace('T', ' ') + '~' + w.end.slice(11, 16); }).join(', ')) + ').'));
+      : '판정 시간대: ' + j.windows.map(function (w) { return md(w.start.slice(0, 10)) + ' ' + w.start.slice(11, 16) + '~' + w.end.slice(11, 16); }).join(', ')) + ').'));
     else {
       box.classList.add(FWX_CLS[r.verdict] || 'v-na');
       line.appendChild(el('span', 'fv', ({ 'GO': '🟢 ', '조건부': '🟡 ', 'NO-GO': '🔴 ' }[r.verdict] || '⚪ ') + r.verdict));
-      line.appendChild(el('span', 'fs', ' : ' + fwxSentence(r.verdict, r.why)));
+      line.appendChild(el('span', 'fs', ': ' + fwxSentence(r.verdict, r.why)));
       if (r.far) line.appendChild(el('span', 'far', ' 장기 예보 · 참고만 (4일 이후는 수치모델만으로 판정해 자주 바뀝니다)'));
-      if (r.why.length) line.title = '사유 : ' + r.why.join(' · ');          /* 길게 누르기 · 마우스 : 사유 전부 */
+      if (r.why.length) line.title = '사유: ' + r.why.join(' · ');          /* 길게 누르기 · 마우스 : 사유 전부 */
     }
     box.appendChild(line);
     if (r && !r.none && r.basis) meta.textContent += ' · ' + r.basis + ' 기준 항목' + (r.mismatch ? ' (이 회차 종류의 판정이 없어 대신 씀)' : '');
-    meta.textContent += ' · ' + (g.getMonth() + 1) + '/' + g.getDate() + ' ' + pad(g.getHours()) + ':' + pad(g.getMinutes()) + ' 기준' + (j.site ? ' · ' + j.site : '');
-    if (age != null && age > 120) meta.appendChild(el('span', 'old', ' ⚠ ' + Math.floor(age / 60) + '시간 전 판정 : 갱신이 멈췄을 수 있으니 믿지 마세요'));
-    if (fwxErr) meta.appendChild(document.createTextNode(' (새로 받기 실패 : ' + fwxErr + ')'));
+    meta.textContent += ' · ' + (g.getMonth() + 1) + '. ' + g.getDate() + '. ' + pad(g.getHours()) + ':' + pad(g.getMinutes()) + ' 기준' + (j.site ? ' · ' + j.site : '');
+    if (age != null && age > 120) meta.appendChild(el('span', 'old', ' ⚠ ' + Math.floor(age / 60) + '시간 전 판정: 갱신이 멈췄을 수 있으니 믿지 마세요'));
+    if (fwxErr) meta.appendChild(document.createTextNode(' (새로 받기 실패: ' + fwxErr + ')'));
     box.appendChild(meta);
   }
   function fwxEv() {                        /* 시험회차 창 : 이 회차 시각(Take Off~Landing, 없으면 시작~종료)의 판정 */
@@ -9334,21 +9363,21 @@ Script.complete();
     var show = function (j) {
       if (e) { fwxPaint(box, j, j && fwxFor(j, e.date, normTime24((e.plan && e.plan.tnT) || '') || e.start, normTime24((e.plan && e.plan.tnL) || '') || e.end, kindOf(e), e.start, e.end), '기상판정 도우미 (' + sortieLabel(e) + ')'); return; }
       var w = j && j.windows.filter(function (x) { return Date.parse(x.end) > Date.now(); })[0];
-      fwxPaint(box, j, w ? { verdict: w.verdict, why: (w.why || []).slice(0, 4) } : j ? { none: true } : null, w ? '기상판정 도우미 (' + w.start.slice(5, 16).replace('T', ' ') + '~' + w.end.slice(11, 16) + (w.name ? ' ' + w.name : '') + ')' : '기상판정 도우미');
+      fwxPaint(box, j, w ? { verdict: w.verdict, why: (w.why || []).slice(0, 4) } : j ? { none: true } : null, w ? '기상판정 도우미 (' + md(w.start.slice(0, 10)) + ' ' + w.start.slice(11, 16) + '~' + w.end.slice(11, 16) + (w.name ? ' ' + w.name : '') + ')' : '기상판정 도우미');
     };
     show(fwxData); fwxLoad().then(show);
   }
-  function fwxSetPaint() { var c = fwxCfg(); $('fwxSt').textContent = c ? '연결됨' + (fwxData ? ' · ' + fwxData.generated.slice(5, 16).replace('T', ' ') + ' 기준 판정' : '') : '연결 안 됨'; $('fwxUrl').value = c ? c.url : $('fwxUrl').value; $('fwxOff').hidden = !c; }
+  function fwxSetPaint() { var c = fwxCfg(); $('fwxSt').textContent = c ? '연결됨' + (fwxData ? ' · ' + md(fwxData.generated.slice(0, 10)) + ' ' + fwxData.generated.slice(11, 16) + ' 기준 판정' : '') : '연결 안 됨'; $('fwxUrl').value = c ? c.url : $('fwxUrl').value; $('fwxOff').hidden = !c; }
   $('fwxOn').addEventListener('click', function () {
     var url = $('fwxUrl').value.trim(), pw = $('fwxPw').value;
-    if (!/^https:\/\//.test(url)) { notice('판정 요약 주소는 https:// 로 시작해야 합니다. 예 : https://(아이디).github.io/wxview/wx.json'); return; }
+    if (!/^https:\/\//.test(url)) { notice('판정 요약 주소는 https:// 로 시작해야 합니다. 예: https://(아이디).github.io/wxview/wx.json'); return; }
     if (!pw) { notice('기상판정 도우미의 잠금 비밀번호를 넣으세요.'); return; }
     $('fwxSt').textContent = '연결하는 중…';
     fwxDerive(pw).then(function (raw) { var c = { url: url, k: fwxHex(raw) }; return fwxFetch(c).then(function (j) { return [c, j]; }); }).then(function (q) {
       try { localStorage.setItem(FWX_KEY, JSON.stringify(q[0])); } catch (e) { }
       fwxData = q[1]; fwxAt = Date.now(); fwxErr = ''; $('fwxPw').value = ''; fwxSetPaint();
       toast('기상판정 도우미와 연결했습니다 (' + (q[1].site || '') + ' · 판정 시간대 ' + q[1].windows.length + '개).');
-    }, function (e) { $('fwxSt').textContent = '연결 실패'; notice('연결하지 못했습니다 : ' + ((e && e.message) || e)); });
+    }, function (e) { $('fwxSt').textContent = '연결 실패'; notice('연결하지 못했습니다: ' + ((e && e.message) || e)); });
   });
   $('fwxOff').addEventListener('click', function () { try { localStorage.removeItem(FWX_KEY); } catch (e) { } fwxData = null; fwxErr = ''; fwxSetPaint(); $('evFwx').hidden = $('wxFwx').hidden = true; });
   $('noNet').addEventListener('change', function () {
@@ -9583,7 +9612,7 @@ Script.complete();
       joinPath: function (a, b) { return a + '/' + b; },
       fileExists: function (f) { return fwFiles[f] != null || dirs[f] === 1; },
       createDirectory: function (d) { dirs[d] = 1; },
-      readString: function (f) { if (fwFiles[f] == null) throw new Error('파일 없음 : ' + f); return fwFiles[f]; },
+      readString: function (f) { if (fwFiles[f] == null) throw new Error('파일 없음: ' + f); return fwFiles[f]; },
       writeString: function (f, t) { fwPut(f, String(t)); },
       remove: function (f) { fwDel(f); },
       copy: function (a, b) { fwPut(b, fm.readString(a)); },
@@ -9592,7 +9621,7 @@ Script.complete();
     };
     function Req(url) { this.url = url; this.timeoutInterval = 60; }
     Req.prototype.loadString = function () {
-      if (state.settings.noNet === true) return Promise.reject(new Error('외부 통신 끔 : 시험장비 관리의 [외부 통신 끔]을 풀어야 기상 자료를 새로 받습니다'));          /* 바깥으로 아무것도 보내지 않음 (지점 좌표 포함) */
+      if (state.settings.noNet === true) return Promise.reject(new Error('외부 통신 끔: 시험장비 관리의 [외부 통신 끔]을 풀어야 기상 자료를 새로 받습니다'));          /* 바깥으로 아무것도 보내지 않음 (지점 좌표 포함) */
       var url = this.url, ms = this.timeoutInterval * 1000;
       var get = function (mode) {            /* 한 번 요청 (정해진 시간 안에) → 글. no-cors 는 닿는지만 보는 요청이라 내용은 없음. 이 페이지의 주소는 알리지 않음 */
         var ac = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(function () { if (ac) ac.abort(); }, ms);
@@ -9660,7 +9689,7 @@ Script.complete();
     fwStarted = true;
     var fr = el('iframe'); fr.id = 'wxFrame'; fr.title = '비행시험 바람'; $('wxBox').appendChild(fr);
     if (hasClaude() || fwCsp) wxNote();
-    if (state.settings.noNet === true) wxNote('외부 통신 끔 : 기상 자료를 새로 받지 않습니다 (지점 좌표도 보내지 않음). 받아 둔 자료만 보입니다. 시험장비 관리에서 풀 수 있습니다.');
+    if (state.settings.noNet === true) wxNote('외부 통신 끔: 기상 자료를 새로 받지 않습니다 (지점 좌표도 보내지 않음). 받아 둔 자료만 보입니다. 시험장비 관리에서 풀 수 있습니다.');
     var fail = function (e) { fr.hidden = true; $('wxBox').hidden = true; wxNote(WX_NOFRAME + (e && e.message ? '\n[' + String(e.message).slice(0, 140) + ']' : '')); };
     if (typeof window.__FW_PROG !== 'function') { fail(); return; }
     fwLoad().then(function () { return window.__FW_PROG.apply(null, fwEnv(fr)); }).then(null, fail);
@@ -9715,7 +9744,7 @@ Script.complete();
   }
   function wxMsg(e, noSite) {
     var m = $('wxLinkMsg'); m.dataset.k = e.id;
-    m.textContent = '연결됨 : 회차 값이 바뀌면 다시 넣습니다. 이 화면에서 고친 값은 [판정을 회차에 넣기]로 회차에 남습니다.' +
+    m.textContent = '연결됨: 회차 값이 바뀌면 다시 넣습니다. 이 화면에서 고친 값은 [판정을 회차에 넣기]로 회차에 남습니다.' +
       (noSite ? ' (시험 장소 "' + noSite + '"와 같은 이름의 지점이 없어 위치는 바꾸지 않았습니다. [요약] 위치에서 고르세요)' : '');
   }
   $('wxEv').addEventListener('change', function () { view.wxEv = $('wxEv').value; view.wxSig = ''; savePrefs(); wxSync(true); fwxWx(); });
@@ -9725,14 +9754,14 @@ Script.complete();
     if (!w) { notice('기상 화면이 아직 열리지 않았습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
     if (planApproved(e)) { notice('이 회차의 계획은 승인되어 잠겨 있어 바꿀 수 없습니다.\n고치려면 일정 창에서 승인을 풀어 주세요.'); return; }
     var R = w.__FW_RESULT(), pl = e.plan || {}, ch = [];
-    if (R.date !== e.date) { notice('기상 탭의 날짜(' + (R.date || '없음') + ')가 회차 날짜(' + e.date + ')와 다릅니다.\n날짜를 맞춘 뒤 넣으세요. (회차 날짜를 바꾸려면 일정 창에서)'); return; }
+    if (R.date !== e.date) { notice('기상 탭의 날짜(' + (R.date ? kd(R.date) : '없음') + ')가 회차 날짜(' + kd(e.date) + ')와 다릅니다.\n날짜를 맞춘 뒤 넣으세요. (회차 날짜를 바꾸려면 일정 창에서)'); return; }
     var put = function (k, v, label) { v = String(v || '').slice(0, 120); if (v && v !== (pl[k] || '')) ch.push([k, v, label]); };
     put('tnB', normTime24(R.ts), 'Roll Call'); put('tnT', normTime24(R.to), 'Take Off'); put('tnL', normTime24(R.ldg), 'Landing');
     put('wxTo', R.TO && R.TO.txt, '이륙 RWY · 바람'); put('wxLd', R.LDG && R.LDG.txt, '착륙 RWY · 바람');
     if (!pl.site) put('site', R.site, '시험 장소');          /* 장소가 비어 있을 때만 (적어 둔 장소 이름은 바꾸지 않음) */
     if (!R.TO && !R.LDG) { notice('넣을 판정 결과가 없습니다.\n기상 탭에서 이륙 · 착륙 시각, 예보, [이착륙] 탭의 활주로 · 한계 설정을 확인하세요.' + (ch.length ? '' : '')); if (!ch.length) return; }
     if (!ch.length) { notice('회차에 이미 같은 값이 들어 있습니다.'); return; }
-    ask(wxLabel(e) + ' 회차 계획에 넣습니다.\n\n' + ch.map(function (c) { return '· ' + c[2] + ' : ' + (pl[c[0]] ? pl[c[0]] + ' → ' : '') + c[1]; }).join('\n') + '\n\n(되돌리기로 되돌릴 수 있습니다)', function () {
+    ask(wxLabel(e) + ' 회차 계획에 넣습니다.\n\n' + ch.map(function (c) { return '· ' + c[2] + ': ' + (pl[c[0]] ? pl[c[0]] + ' → ' : '') + c[1]; }).join('\n') + '\n\n(되돌리기로 되돌릴 수 있습니다)', function () {
       mutate(wxLabel(e) + ' 회차에 기상 결과를 넣었습니다.', function () {
         var o = evById(e.id); o.plan = o.plan || {};
         ch.forEach(function (c) { o.plan[c[0]] = c[1]; });
@@ -9974,7 +10003,7 @@ Script.complete();
   /* 지금 보이는 일정을 메신저 · 메일에 붙일 글로 */
   function buildRoundText() {              /* 시험회차 탭 : 시험번호 · 비행시간 · 중량 · 추가 열 · 항목별 결과 · 특이사항까지 (보고에 붙여 쓰도록) */
     var list = roundEvents().reverse(), tnm = testNoMap();
-    var L = ['[' + $('title').textContent + (view.rk ? ' · 확인 필요만' : '') + '] (기준 ' + (READONLY ? embedded.at : stampNow()) + ')'];
+    var L = ['[' + $('title').textContent + (view.rk ? ' · 확인 필요만' : '') + '] (기준 ' + kdt(READONLY ? embedded.at : stampNow()) + ')'];
     list.forEach(function (e) {
       var note = noteText(e), w = wxOf(e), vals = [], dm = durMinutes(e);
       if (dm) vals.push((kindOf(e) === '비행' ? '비행시간 ' : '소요시간 ') + hm(dm));
@@ -9982,9 +10011,9 @@ Script.complete();
       if (w.w) vals.push('이륙중량 ' + w.w + 'kg');
       if (w.wl) vals.push('착륙중량 ' + w.wl + 'kg');
       state.sortieCols.forEach(function (c) { if (xOf(e, c)) vals.push(c.name + ' ' + xOf(e, c) + (c.unit || '')); });
-      L.push(e.date + '(' + DOW[parseYmd(e.date).getDay()] + ') ' + acNames(e) + ' ' + e.type + (tnm[e.id] ? ' ' + tnm[e.id] : e.no ? ' #' + e.no : '') + ' ' + timeText(e) +
+      L.push(kdw(e.date) + ' ' + acNames(e) + ' ' + e.type + (tnm[e.id] ? ' ' + tnm[e.id] : e.no ? ' #' + e.no : '') + ' ' + timeText(e) +
         (stShow(e).tag ? ' ' + stShow(e).tag : '') +
-        (vals.length ? ' - ' + vals.join(', ') : '') + (note ? ' - ' + note : ''));
+        (vals.length ? ' · ' + vals.join(', ') : '') + (note ? ' · ' + note : ''));          /* 메신저에 붙이는 글 : 공문서 표기 (날짜 2026. 12. 1.(화), 사이 표시 ·) */
       if (cfgText(e)) L.push('  시험형상: ' + cfgText(e));
       if (crewText(e)) L.push('  인원: ' + crewText(e));
       if (timesText(e)) L.push('  시각: ' + timesText(e));
@@ -10008,17 +10037,17 @@ Script.complete();
     return L.join('\n');
   }
   function buildText() {
-    if (view.tab === 'stats') return reportText(reportDoc());
+    if (view.tab === 'stats') return rptText(reportDoc());
     if (view.tab === 'rounds') return buildRoundText();
     var list = view.mode === 'list' ? listEvents()
       : sorted(state.events.filter(function (e) { return inPeriod(e) && shown(e); }));
     var all = view.mode === 'list' && view.range === 'all', tnm = testNoMap();
-    var L = ['[' + $('title').textContent + '] (기준 ' + (READONLY ? embedded.at : stampNow()) + ')'];
+    var L = ['[' + $('title').textContent + '] (기준 ' + kdt(READONLY ? embedded.at : stampNow()) + ')'];
     list.forEach(function (e) {
       var note = noteText(e), tag = stShow(e).tag;
-      L.push((all ? e.date + '(' + DOW[parseYmd(e.date).getDay()] + ')' : mdw(e.date)) + ' ' + timeText(e) + ' ' + acNames(e) + ' ' + e.type + (tnm[e.id] ? ' ' + tnm[e.id] : e.no ? ' #' + e.no : '') +
+      L.push((all ? kdw(e.date) : mdw(e.date)) + ' ' + timeText(e) + ' ' + acNames(e) + ' ' + e.type + (tnm[e.id] ? ' ' + tnm[e.id] : e.no ? ' #' + e.no : '') +
         (tag ? ' ' + tag : '') +
-        (cfgText(e) ? ' [형상 ' + cfgText(e) + ']' : '') + (crewText(e) ? ' [인원 ' + crewText(e) + ']' : '') + (timesText(e) ? ' [시각 ' + timesText(e) + ']' : '') + (goalText(e) ? ' [목적 ' + goalText(e) + ']' : '') + (note ? ' - ' + note : ''));
+        (cfgText(e) ? ' [형상 ' + cfgText(e) + ']' : '') + (crewText(e) ? ' [인원 ' + crewText(e) + ']' : '') + (timesText(e) ? ' [시각 ' + timesText(e) + ']' : '') + (goalText(e) ? ' [목적 ' + goalText(e) + ']' : '') + (note ? ' · ' + note : ''));
     });
     var done = list.filter(function (e) { return st(e) === '완료'; }).length;
     var off = list.filter(function (e) { return !active(e); }).length;
@@ -10297,7 +10326,7 @@ Script.complete();
       var start = startS === '' ? '' : normTime(startS), end = start && endS !== '' ? normTime(endS) : '', year = date ? +date.slice(0, 4) : 0;
       var why = !name ? 'AVS 빈칸' : !type ? '시험종류 "' + v('type') + '"' : !date || year < 2000 || year > 2100 ? '날짜 "' + v('date') + '"' : start === null ? '시작 "' + startS + '"' : end === null ? '종료 "' + endS + '"' :
         end && end === start ? '시작과 종료가 같음' : stS && STATUSES.indexOf(stS) < 0 ? '상태 "' + stS + '"' : ['takeoff', 'landing'].filter(function (k) { return v(k) !== '' && !normTime(v(k).replace(ND_RE, '')); }).map(function (k) { return (k === 'takeoff' ? '실제 이륙' : '실제 착륙') + ' "' + v(k) + '"'; })[0] || '';
-      if (why) { bad++; if (badList.length < 12) badList.push(rowNo + '행 : ' + why); return; }          /* 형식 오류 : 행 · 칸 · 원래 값을 알려 줌 (미입력과 구분) */
+      if (why) { bad++; if (badList.length < 12) badList.push(rowNo + '행: ' + why); return; }          /* 형식 오류 : 행 · 칸 · 원래 값을 알려 줌 (미입력과 구분) */
       cutCtx = date;
       var g = { name: name, type: type, date: date, start: start, end: end, memo: v('memo'), x: [], wx: {}, takeoff: '', landing: '', note: v('note'),
         status: STATUSES.indexOf(stS) >= 0 ? stS : '계획',         /* 상태가 비면 계획 (결과가 있으면 아래에서 완료) */
@@ -10310,7 +10339,7 @@ Script.complete();
       ['rno', 'rwy', 'wd', 'ws', 'gu', 't', 'w', 'wl', 'd'].forEach(function (k) {
         var raw = v('wx.' + k); if (raw === '') return;
         var num = cleanNum(raw); if (num === null) nonnum++; else g.wx[k] = (k === 'ws' || k === 'gu') && /kt|knot|노트/i.test(un['wx.' + k] || '') ? String(Math.round(num * 0.514444 * 10) / 10) : num;          /* 예전 엑셀의 풍속(kt)은 m/s로 */
-        if (g.wx[k] != null && wxBadAt(k, g.wx[k])) { outN++; if (outList.length < 8) outList.push(rowNo + '행 : ' + WX_RANGE[k][2] + ' "' + raw + '"'); delete g.wx[k]; }          /* 물리 범위 밖 : 비우고 행 · 값을 알림 */
+        if (g.wx[k] != null && wxBadAt(k, g.wx[k])) { outN++; if (outList.length < 8) outList.push(rowNo + '행: ' + WX_RANGE[k][2] + ' "' + raw + '"'); delete g.wx[k]; }          /* 물리 범위 밖 : 비우고 행 · 값을 알림 */
       });
       g.hasResult = !!(g.takeoff || g.landing || Object.keys(g.wx).length || g.note);
       if (g.hasResult && stS === '') g.status = '완료';            /* 상태 칸이 비어 있고 수행 결과가 있으면 완료 */
@@ -10462,7 +10491,7 @@ Script.complete();
     var older = bt && state.chgAt && bt < state.chgAt;
     ask('백업' + (data.savedAt ? ' (' + data.savedAt + ' 저장)' : '') + '을 불러옵니다.\n시험항목 ' + s2.items.length + '건, 일정(시험회차) ' + s2.events.length + '건\n' +
       (older ? '※ 현재 자료보다 오래된 백업입니다 (백업 ' + bt + ' · 현재 자료 ' + state.chgAt + ' 변경). 그 뒤에 입력한 내용은 이 백업에 없습니다.\n' : '') +
-      skips + cuts + (attN ? '붙임(스캔) ' + attN + '쪽도 들어 있습니다' + (attOk() ? ' (이 기기에 없는 쪽만 되살림).\n' : ' : 이 브라우저에서는 되살릴 수 없습니다.\n') : '') +
+      skips + cuts + (attN ? '붙임(스캔) ' + attN + '쪽도 들어 있습니다' + (attOk() ? ' (이 기기에 없는 쪽만 되살림).\n' : ': 이 브라우저에서는 되살릴 수 없습니다.\n') : '') +
       '현재 입력된 내용은 모두 이 백업으로 바뀝니다. 계속할까요?', function () {
       if (attN && attOk()) attUnpack(att, wk).then(function (n) { if (n) { toast('붙임 ' + n + '쪽을 되살렸습니다.'); renderAll(); } }, function () { notice('백업의 붙임을 되살리지 못했습니다.'); });
       safeSnap('불러오기 직전', function () { swapState(s2, '백업을 불러왔습니다.', { a: '불러오기', s: '백업 파일', d: (data.savedAt ? data.savedAt + ' 저장본 · ' : '') + '일정 ' + s2.events.length + '건 · 시험항목 ' + s2.items.length + '건' });
@@ -10515,7 +10544,7 @@ Script.complete();
     var go = function (text) {
       var g = intake(text), s2 = g.state;
       if (!s2) { notice('이 자동 저장본을 읽을 수 없습니다.'); return; }
-      ask('자동 저장본 (' + r.at + ' · ' + r.why + ' · 일정 ' + (r.n || 0) + '건)으로 되돌립니다.\n' +
+      ask('자동 저장본 (' + kdt(r.at) + ' · ' + r.why + ' · 일정 ' + (r.n || 0) + '건)으로 되돌립니다.\n' +
         (g.skipN ? '※ 읽을 수 없는 자료 (' + g.skipText + ')는 건너뜁니다.\n' : '') + cutText(g.cuts) + '현재 자료는 [복원 직전] 자동 저장본으로 남기고, [되돌리기]로도 취소할 수 있습니다. 계속할까요?', function () {
         safeSnap('복원 직전', function () {
           swapState(s2, '자동 저장본으로 복원했습니다.', { a: '복원', s: '자동 저장본', d: r.at + ' (' + r.why + ')' });
@@ -10549,7 +10578,7 @@ Script.complete();
     list.forEach(function (r, i) {
       var d = el('div', 'snap'), b = el('button', 'snap-restore', '복원');
       b.type = 'button'; b.addEventListener('click', function () { snapRestore(i); });
-      d.appendChild(el('span', 'snap-t', r.at + ' · ' + r.why + ' · 일정 ' + (r.n || 0) + '건')); d.appendChild(b); box.appendChild(d);
+      d.appendChild(el('span', 'snap-t', kdt(r.at) + ' · ' + r.why + ' · 일정 ' + (r.n || 0) + '건')); d.appendChild(b); box.appendChild(d);
     });
   }
   function renderRescue() {
@@ -10560,13 +10589,13 @@ Script.complete();
       dl.type = rm.type = 'button';
       dl.addEventListener('click', function () { saveFile(r.text, 'test-schedule-원본-' + r.at.slice(0, 10).replace(/-/g, '') + '-' + r.at.slice(11, 16).replace(':', '') + '.json', 'application/json'); });
       rm.addEventListener('click', function () {
-        ask('보관한 원본 (' + r.at + ')을 지웁니다. 지우면 다시 볼 수 없습니다. 계속할까요?', function () {
+        ask('보관한 원본 (' + kdt(r.at) + ')을 지웁니다. 지우면 다시 볼 수 없습니다. 계속할까요?', function () {
           rescue.splice(i, 1);
           if (rescue.length) saveJson(RESCUE, rescue); else bigDel(RESCUE);
           renderRescue();
         });
       });
-      d.appendChild(el('span', 'snap-t', r.at + ' · ' + r.why + ' · ' + fmtBytes(r.size || r.text.length))); d.appendChild(dl); d.appendChild(rm); box.appendChild(d);
+      d.appendChild(el('span', 'snap-t', kdt(r.at) + ' · ' + r.why + ' · ' + fmtBytes(r.size || r.text.length))); d.appendChild(dl); d.appendChild(rm); box.appendChild(d);
     });
   }
   function logRowsOf(x) { return [x.t, x.a, x.s, x.d, x.u || '']; }
@@ -10658,7 +10687,7 @@ Script.complete();
       var u8 = new Uint8Array(rd.result), mode = importMode; importMode = 'replace';
       if (isOldXls(u8)) { notice(XLS_OLD); return; }
       if (isZip(u8)) {          /* 엑셀 파일(.xlsx) : 첫 시트를 CSV 와 똑같이 읽음 */
-        xlsxRows(rd.result).then(function (rows) { importCsv(rows, 'add', mode !== 'add'); }, function (e) { notice('엑셀 파일을 읽지 못했습니다 : ' + ((e && e.message) || e)); });
+        xlsxRows(rd.result).then(function (rows) { importCsv(rows, 'add', mode !== 'add'); }, function (e) { notice('엑셀 파일을 읽지 못했습니다: ' + ((e && e.message) || e)); });
         return;
       }
       var text = decodeBytes(rd.result);
@@ -10801,11 +10830,11 @@ Script.complete();
       if (i >= list.length) return Promise.resolve();
       var f = list[i++];
       if (list.length > 1) toast('붙이는 중… ' + i + ' / ' + list.length);
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type) && !/\.(jpe?g|png|webp)$/i.test(f.name)) { skip.push(f.name + ' : JPG · PNG 그림이 아님'); return step(); }
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type) && !/\.(jpe?g|png|webp)$/i.test(f.name)) { skip.push(f.name + ': JPG · PNG 그림이 아님'); return step(); }
       return attShrink(f).then(function (r) {
-        if (used + r.blob.size > ATT_CAP) { skip.push(f.name + ' : 회차당 50MB 를 넘음'); return; }
+        if (used + r.blob.size > ATT_CAP) { skip.push(f.name + ': 회차당 50MB 를 넘음'); return; }
         return attPut(r.blob).then(function (id) { used += r.blob.size; added.push({ id: id, name: f.name.slice(0, 120), size: r.blob.size, w: r.w, h: r.h, rot: 0 }); });
-      }, function () { skip.push(f.name + ' : 읽을 수 없는 그림'); }).then(step);
+      }, function () { skip.push(f.name + ': 읽을 수 없는 그림'); }).then(step);
     };
     var fin = function (err) {
       attBusy = false; delete document.documentElement.dataset.busy;
@@ -11208,7 +11237,7 @@ Script.complete();
     if (READONLY) {
       document.body.classList.add('ro');
       $('roBanner').hidden = false;
-      $('roBanner').textContent = '배포본 (읽기 전용) · 기준: ' + embedded.at;
+      $('roBanner').textContent = '배포본 (읽기 전용) · 기준: ' + kdt(embedded.at);
       document.title = '시험 일정 (배포본 ' + embedded.at.slice(0, 10) + ')';
     }
     updPwBtn();
