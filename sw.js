@@ -1,8 +1,11 @@
 // 오프라인 캐시 : 도구 페이지와 아이콘을 저장해 두고, 인터넷이 되면 새 판으로 바꿉니다.
-// 2aa5a21a44d4 · ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
-const VERSION = '2aa5a21a44d4';
+// eeac5c3f84c8 · ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
+const VERSION = 'eeac5c3f84c8';
 const FILES = ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 const CACHE = 'test-tools-' + VERSION;
+// GitHub Pages 는 글 파일(html · 아이콘 외)을 gzip 으로 보내며 'Vary: Accept-Encoding' 을 붙임.
+// iPhone Safari 는 이 머리글 때문에 저장해 둔 파일을 못 찾는 일이 있어(2/6 에서 멈춤 · 비행기 모드에서 안 열림) 찾을 때는 Vary 를 보지 않음.
+const ANY = { ignoreVary: true }, ANYQ = { ignoreVary: true, ignoreSearch: true };
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -21,13 +24,19 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).then(r => {
       if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
       return r;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(new URL('./', self.registration.scope).href))));
+    }).catch(() => caches.match(req, ANYQ).then(r => r || caches.match(new URL('./', self.registration.scope).href, ANY))));
   } else {
-    e.respondWith(caches.match(req).then(r => r || fetch(req)));
+    e.respondWith(caches.match(req, ANY).then(r => r || fetch(req)));
   }
 });
+// 상태 묻기 : 빠진 파일을 알려 주고, 인터넷이 되면 빠진 것만 다시 받음 (iPhone 이 저장 파일을 지운 경우 등)
+let filling = null;
+const missingNow = c => Promise.all(FILES.map(f => c.match(new URL(f, self.registration.scope).href, ANY).then(r => r ? null : f))).then(m => m.filter(Boolean));
 self.addEventListener('message', e => {
   if (e.data !== 'status') return;
-  caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.match(new URL(f, self.registration.scope).href).then(r => r ? null : f))))
-    .then(m => e.source.postMessage({ type: 'status', version: VERSION, total: FILES.length, missing: m.filter(Boolean) }));
+  const say = m => e.source.postMessage({ type: 'status', version: VERSION, total: FILES.length, missing: m });
+  caches.open(CACHE).then(c => missingNow(c).then(m => {
+    say(m);
+    if (m.length && !filling) filling = Promise.all(m.map(f => c.add(f).catch(() => {}))).then(() => { filling = null; });
+  }));
 });

@@ -81,10 +81,11 @@
       var d = e.data || {};
       if (d.type !== 'status') return;
       document.getElementById('ver').textContent = '버전 ' + d.version;
-      if (d.missing.length) show('오프라인 준비 중… (' + (d.total - d.missing.length) + '/' + d.total + ') 인터넷이 될 때 잠시 열어 두세요.', 'warn');
-      else show('✓ 오프라인 준비됨 · 파일 ' + d.total + '개 저장', 'ok');
+      if (d.missing.length) show('인터넷 없이 쓰려고 저장하는 중… (' + (d.total - d.missing.length) + '/' + d.total + ') 이 화면을 잠시 열어 두세요.', 'warn');
+      else { show('✓ 오프라인 준비됨 (인터넷 없이도 열림) · 파일 ' + d.total + '개 저장', 'ok'); clearInterval(tm); }
     });
-    ask(); setTimeout(ask, 1500); setTimeout(ask, 5000);
+    var n = 0, tm = setInterval(function () { if (++n > 60) clearInterval(tm); else ask(); }, 2000);          /* 다 받을 때까지 2초마다 (최대 2분) */
+    ask();
   }).catch(function (e) { show('오프라인 저장 등록 실패: ' + e.message, 'warn'); });
 })();
 </script>
