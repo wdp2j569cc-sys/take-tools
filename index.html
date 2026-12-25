@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 콘텐츠 보안 정책 : 바깥 스크립트를 읽지 않고, 적어 둔 예보 서버(· 판정 요약)와만 통신. 새 자료원을 더하면 connect-src 에도 더할 것 (pages/csp.test.js 가 확인) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>시험 도구</title>
 <meta name="apple-mobile-web-app-capable" content="yes">

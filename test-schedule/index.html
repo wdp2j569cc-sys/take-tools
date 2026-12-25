@@ -2,6 +2,8 @@
 <html lang="ko">
 <head><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
+<!-- 콘텐츠 보안 정책 : 바깥 스크립트를 읽지 않고, 적어 둔 예보 서버(· 판정 요약)와만 통신. 새 자료원을 더하면 connect-src 에도 더할 것 (pages/csp.test.js 가 확인) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; frame-src 'self' data: blob:; connect-src 'self' data: blob: https://*.github.io https://api.open-meteo.com https://ensemble-api.open-meteo.com https://customer-api.open-meteo.com https://customer-ensemble-api.open-meteo.com https://apihub.kma.go.kr https://aviationweather.gov; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>시험 일정 관리</title>
 <style id="css">
@@ -9923,7 +9925,8 @@ Script.complete();
     var page = PAGE0.cloneNode(true), lock = LOCK0.cloneNode(true);          /* 처음 연 파일의 틀 (쓰던 화면을 되돌리지 않음) */
     [page, lock].forEach(function (r) { Array.prototype.forEach.call(r.querySelectorAll('[data-dyn]'), function (e) { e.innerHTML = ''; }); });          /* 값이 바뀌는 칸은 비움 (열 때 다시 그림) */
     var data = JSON.stringify(payload).replace(/</g, '\\u003c');
-    var head = '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
+    var csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]');          /* 배포본도 같은 콘텐츠 보안 정책 */
+    var head = '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' + (csp ? csp.outerHTML + '\n' : '') +
       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>시험 일정 관리</title>\n' +
       $('css').outerHTML + '\n</head>\n<body data-tab="sched">\n' + page.outerHTML + '\n' + lock.outerHTML + '\n' +
       '<script id="embedded" type="application/json">' + data + '<\/script>\n', tail = $('app').outerHTML + '\n</body>\n</html>\n';
