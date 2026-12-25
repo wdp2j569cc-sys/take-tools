@@ -1,6 +1,6 @@
 // 오프라인 캐시 : 도구 페이지와 아이콘을 저장해 두고, 인터넷이 되면 새 판으로 바꿉니다.
-// 68da3374be0e · ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
-const VERSION = '68da3374be0e';
+// 423702ebada1 · ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"] 는 pages/build.py 가 채웁니다 (파일 내용이 바뀌면 버전이 바뀜).
+const VERSION = '423702ebada1';
 const FILES = ["./", "test-schedule/", "flight-wind/", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 const CACHE = 'test-tools-' + VERSION;
 // GitHub Pages 는 글 파일(html · 아이콘 외)을 gzip 으로 보내며 'Vary: Accept-Encoding' 을 붙임.
