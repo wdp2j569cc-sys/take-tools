@@ -3562,7 +3562,7 @@ Script.complete();
     tab: ['rounds', 'items', 'stats', 'defs'].concat(READONLY ? [] : ['wx']).indexOf(prefs.tab) >= 0 ? prefs.tab : 'sched',  /* sched 일정 | items 시험항목 | rounds 시험회차 | defs 결함 | stats 집계 | wx 기상 (배포본에 없음) */
     hide: Array.isArray(prefs.hide) ? prefs.hide.filter(function (x) { return typeof x === 'string' && x.length <= 40; }).slice(0, 60) : [],          /* 시험항목 표에서 숨긴 열 (보기 설정 : 이 브라우저에만) */
     iSort: { col: 'no', dir: 1 }, fYear: now.getFullYear(),                 /* 시험항목 표의 정렬 · 집계의 연도 */                                           /* 시험항목 표의 정렬 */
-    ry: /^(all|\d{4})$/.test(prefs.ry) && !(prefs.ry === String(prefs.ryY || now.getFullYear() - 1) && +prefs.ry < now.getFullYear()) ? prefs.ry : String(now.getFullYear()),   /* 그해(올해)를 보던 채 해가 바뀌면 새해로 (ryY 를 저장하기 전 설정은 작년을 보던 것을 올해로 봄) */ rs: '', rt: '', rk: false,   /* 시험회차 탭 : 연도 · 상태 · 검색 · 확인 필요만 (저장하지 않음) */
+    ry: /^(all|\d{4})$/.test(prefs.ry) && !(prefs.ry === String(prefs.ryY || now.getFullYear() - 1) && +prefs.ry < now.getFullYear()) ? prefs.ry : String(now.getFullYear()),   /* 그해(올해)를 보던 채 해가 바뀌면 새해로 (ryY 를 저장하기 전 설정은 작년을 보던 것을 올해로 봄) */ ryY: now.getFullYear(), rs: '', rt: '', rk: false,   /* 시험회차 탭 : 연도 · 상태 · 검색 · 확인 필요만 (저장하지 않음) */
     rlim: 300, rsig: '', llim: 300, lsig: '',                                 /* 시험회차 표 · 목록에 지금 그리는 줄 수 · 그 때의 거름 모양 (거름이 바뀌면 처음 줄 수로) */
     rg: '', rgA: '', rgB: '',                                                 /* 시험회차 탭의 기간 : '' 연도 기준 | 7 | 30 | month | prev | custom (시작 rgA ~ 끝 rgB) */
     df: { st: 'open', cat: '', sys: '', eq: '', q: '' },                      /* 결함 탭의 거름 (저장하지 않음) */
@@ -3745,7 +3745,11 @@ Script.complete();
     writingP = loop();
     return writingP;
   }
-  function savePrefs() { saveJson(PREF, { mode: view.mode, range: view.range, sum: view.sum, tab: view.tab, ry: view.ry, ryY: new Date().getFullYear(), sg: view.sg, hide: view.hide, wxEv: view.wxEv, wxSig: view.wxSig, railOff: view.railOff }); }
+  function ryRoll() {                      /* 화면을 켜 둔 채 해가 바뀌면 : 그해(그때의 올해)를 보던 시험회차 탭은 새해로. 저장 · 그리기 전에 부름 */
+    var y = new Date().getFullYear();
+    if (view.ryY < y) { if (view.ry === String(view.ryY)) view.ry = String(y); view.ryY = y; }
+  }
+  function savePrefs() { ryRoll(); saveJson(PREF, { mode: view.mode, range: view.range, sum: view.sum, tab: view.tab, ry: view.ry, ryY: view.ryY, sg: view.sg, hide: view.hide, wxEv: view.wxEv, wxSig: view.wxSig, railOff: view.railOff }); }
   /* 되돌리기 : 저장할 때마다 직전과 달라진 것만 최대 50개(합계 글자 수 한도 안에서)까지 쌓아 둠 (자료 전체를 50벌 들고 있으면 자료가 클수록 메모리가 폭증). 바뀐 것이 없으면 아무 일도 하지 않음 */
   var undoStack = [], undoChars = 0, UNDO_MAX = 50, UNDO_CHARS = 20000000, lastSaved = JSON.stringify(state);
   /* UNDO-BEGIN (이 구간은 다른 칸에 기대지 않는 순수한 함수 : 시험이 소스에서 꺼내 임의의 자료로 되돌려 봄) */
@@ -4572,7 +4576,7 @@ Script.complete();
   function renderBody() {
     if (document.body.classList.contains('locked')) return;        /* 암호를 풀기 전에는 내용을 그리지 않음 */
     applyBiz(cleanBizList(state.settings.biz));          /* 되돌리기 · 다른 창 저장으로 사업 목록이 바뀌어도 맞게 */
-    now = new Date(); shownDay = todayStr(); curOv = view.tab === 'sched' ? overlapMap() : {};          /* 겹침 표시는 일정 탭에서만 씀 */
+    now = new Date(); shownDay = todayStr(); ryRoll(); curOv = view.tab === 'sched' ? overlapMap() : {};          /* 겹침 표시는 일정 탭에서만 씀 */
     var rounds = view.tab === 'rounds', items = view.tab === 'items', stats = view.tab === 'stats';
     document.body.setAttribute('data-tab', view.tab);
     document.body.classList.toggle('rail-off', !!view.railOff);
