@@ -234,7 +234,7 @@
   .tc .n { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
   .tc .k { margin-left: 0; }
   .tc .no { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .tc .m { color: var(--sub); font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+  .tc .m { color: var(--sub); font-size: 13px; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }          /* 긴 메모는 두 줄까지 (전체는 풍선 도움말) */
   .tc-act { display: flex; flex: none; gap: 6px; }
   .tc-act button { padding: 8px 14px; font-weight: 700; }
   .tc-act .tc-done { border-color: var(--ok); color: var(--ok); }
@@ -393,7 +393,7 @@
   #roundTable tr.off td { background: var(--off); color: var(--sub); }
   #roundTable tr.off .k { opacity: .85; }
   #roundTable td.num, #roundTable th.num { text-align: right; }
-  #roundTable td.rn { text-align: center; padding-left: 10px; }
+  #roundTable td.rn { text-align: left; padding-left: 10px; }
   #roundTable td.tn { font-variant-numeric: tabular-nums; letter-spacing: .2px; }
   #roundTable td.memo { white-space: normal; min-width: 120px; max-width: 280px; color: var(--sub); }
   @media screen { #roundTable td.memo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; max-width: 0; min-width: 160px; } }          /* 메모 칸은 남는 폭만 씀 : 노트북 폭에서도 표가 옆으로 넘치지 않게 */          /* 화면에서는 한 줄 (긴 메모가 줄 높이를 늘리지 않게, 전체 글은 마우스를 올리면) · 인쇄는 줄바꿈 */
@@ -489,8 +489,10 @@
   #itemTable th.sortable { cursor: pointer; }
   #itemTable th .arr { color: var(--accent); margin-left: 3px; }
   #itemTable td.meta { white-space: nowrap; font-size: 12.5px; }
-  #itemTable .pl-all { display: none; }          /* 예정 회차 : 화면은 앞 2건 + 외 N건 (전체는 풍선 도움말), 인쇄는 전부 */
-  @media print { #itemTable .pl-all { display: inline; white-space: normal; } #itemTable .pl-short { display: none; } #itemTable td.pl { white-space: normal; } }
+  #itemTable .pl-all { display: none; }          /* 예정 회차 : 화면은 앞 2건 + [외 N건] (누르면 칸 안에 전부), 인쇄는 전부 */
+  #itemTable td.pl.open .pl-all { display: inline; } #itemTable td.pl.open .pl-short { display: none; } #itemTable td.pl.open { white-space: normal; min-width: 16em; }
+  #itemTable .pl-more { padding: 1px 8px; font-size: 12px; border-radius: 8px; }
+  @media print { #itemTable .pl-all { display: inline; white-space: normal; } #itemTable .pl-short, #itemTable .pl-more { display: none; } #itemTable td.pl { white-space: normal; } }
   .st-note { min-width: 96px; max-width: 180px; margin: 2px auto 0; font-size: 12px; line-height: 1.3; color: var(--sub); text-align: left; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }          /* 남은 것 : 상태 아래 두 줄까지 (전체는 풍선 도움말 · 이력) */
   @media screen and (max-width: 640px) {          /* 휴대폰 : 상태 열이 화면 밖이어도 늘 보이는 항목번호 앞에 상태 기호. CSS로 붙여 칸의 글 · 저장 값에는 섞이지 않음 */
     #itemTable tr[data-st="0"] td[data-col="no"]::before { content: "○ "; color: var(--sub); }
@@ -620,6 +622,7 @@
   .cnt:empty { display: none; } .cnt.full { color: var(--bad); font-weight: 700; }
   #logStatus .sl { padding: 3px 0; } #logStatus .sl b { display: inline-block; min-width: 92px; }
   .more { text-align: center; padding: 12px 0; } td.more-cell, .more > td { text-align: center; padding: 12px; } .more-btn { margin: 4px 6px; padding: 7px 14px; border-radius: 10px; background: var(--fill); cursor: pointer; font-weight: 500; }
+  .more-in { position: sticky; left: 0; max-width: calc(100vw - 60px); }          /* 넓은 표 : [더 보기] 묶음이 옆으로 민 자리에서도 보이는 폭 안 가운데 */
   @media print { .more { display: none !important; } }
   .snap { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); } .snap:first-child { border-top: 0; } .snap-t { flex: 1; }
   .logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; } .logbar input[type=search] { flex: 1 1 200px; } .logbar input[type=text] { width: 150px; }
@@ -913,6 +916,17 @@
   .achead span.t, .acnums input.ac-tail, .acnums input.ac-mgr { width: 110px; flex: none; }
   .acf { display: block; }
   .acf .cap { display: none; }
+  @media (max-width: 1000px) {          /* 좁은 창 (PC 150 · 200% 확대) : 휴대폰처럼 이름 줄 아래에 숫자 칸 (이름이 줄고 단추가 창 밖으로 가지 않게) */
+    .acrow { flex-wrap: wrap; }
+    .acrow input[type=text] { flex: 1 1 120px; min-width: 10em; }
+    .acrow .danger { order: 1; }
+    .acnums { order: 2; flex: 1 0 100%; min-width: 0; flex-wrap: wrap; }
+    .acrow input[type=number], .acrow select { flex: 1 1 0; width: auto; min-width: 0; }
+    .acrow .acnums > .acf { flex: 1 1 30%; min-width: 0; }
+    .acf .cap { display: block; margin: 0 0 2px 4px; color: var(--sub); font-size: 11.5px; white-space: nowrap; }
+    .acrow .acf input, .acrow .acf select { width: 100%; min-width: 0; }
+    .achead { display: none; }
+  }
   .xlbtns { display: grid; gap: 8px; margin: 8px 0 12px; }
   .xlbtns button { text-align: left; padding: 10px 12px; }
   #pwDlg, #distDlg { width: min(460px, 94vw); }
@@ -1128,6 +1142,8 @@
     #strip { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 8px; padding: 0 14px 2px; scrollbar-width: none; }
     #strip::-webkit-scrollbar { display: none; }
     #strip .s.warn { order: -1; }          /* 휴대폰은 줄이 옆으로 밀리므로 경고(결과 미입력 등)를 맨 앞에 */
+    #strip #sOver { order: -3; }          /* 결과 미입력이 맨 앞 */
+    #strip #sNoSave, #strip #sBackup, #strip #sKeep { order: -2; }          /* 그다음 자료를 잃을 수 있는 알림 (다른 경고보다 앞) */
     #strip .s { flex: none; white-space: nowrap; font-size: 13.5px; padding: 6px 13px; }
     #todayCard { margin-bottom: 10px; }
     #todayCard .tc-list { grid-template-columns: minmax(0, 1fr); }
@@ -1828,8 +1844,8 @@
       <button type="button" id="resDefLink" class="sm" title="같은 결함이 이 회차에서 다시 생겼으면 기존 결함에 이 회차를 이어 붙입니다 (이력에 재발로 남음)">기존 결함에 연결 (재발)</button>
     </div>
   </details>
-  <div id="resErr" class="err" data-dyn></div>
   <div class="btns">
+    <div id="resErr" class="err" role="alert" data-dyn></div>
     <button type="button" id="resClear" class="danger">결과 삭제</button>
     <span class="spacer"></span>
     <button type="button" id="resCancel">닫기</button>
@@ -4682,6 +4698,15 @@ Script.complete();
     var s = String(name || ''), m = /(\d+)\s*\uD638\uAE30/.exec(s) || /(\d+)\D*$/.exec(s);          /* \uD638\uAE30 = 예전 이름 끝말 (화면 글자에 그 말을 남기지 않으려고 이스케이프) */
     return m ? parseInt(m[1], 10) : null;
   }
+  /* 시험번호 앞 칸(종류 · 사업 · AVS 번호)에 '?' 가 있으면 풍선 도움말로 까닭을 알림 (번호 글은 그대로). 예 FT??-001-01 = 사업 · AVS 번호 미정 */
+  function tnTip(tn) {
+    var m = /^(.{2})(.*?)(\d+|\?)-/.exec(String(tn || '')); if (!m) return '';
+    var why = [];
+    if (m[1] === '??') why.push('시험 종류 미정');
+    if (m[2] === '?' || m[2] === '') why.push('사업 미정 (AVS 나 일정에 사업을 정하면 채워짐)');
+    if (m[3] === '?') why.push('AVS 번호 미정 (AVS 이름에 숫자를 넣으면 채워짐)');
+    return why.join('\n');
+  }
   function testNoMap(list) { return list ? testNoMapOf(list, testNoText) : rcGet('tn', function () { return testNoMapOf(state.events, testNoText); }); }
   /* NUMBERS-BEGIN 회차 번호 · 시험번호 : 같은 AVS · 시험종류의 시간을 차지하는(계획 · 완료) 회차끼리 번호가 겹치지 않게 매기고, 시험번호를 계산함 (말뜻은 GLOSSARY.md).
      일정 목록을 받아 계산만 함 (자료를 바꾸는 것은 fillNo 하나). 들여오기의 assignNumbers 도 같은 묶음 규칙.
@@ -5008,6 +5033,7 @@ Script.complete();
   function renderToday() {
     var box = $('todayCard'), t = todayStr();
     var evs = view.tab === 'sched' ? sorted(state.events.filter(function (e) { return e.date === t || (endDate(e) === t && active(e)); })) : [];
+    evs = evs.filter(function (e) { return e.start; }).concat(evs.filter(function (e) { return !e.start; }));          /* 시각 없는 일정은 맨 아래 */
     box.hidden = !evs.length; box.innerHTML = '';
     if (!evs.length) return;
     curTn = testNoMap();
@@ -5021,9 +5047,9 @@ Script.complete();
       var l1 = el('div', 'tc-l1'), l2 = el('div', 'tc-l2'), tn = curTn[e.id] || (e.no ? '#' + e.no : '');
       var tt = el('span', 't'); tt.appendChild(el('span', 'si', S.icon)); tt.appendChild(document.createTextNode(timeText(e))); l1.appendChild(tt); l1.appendChild(el('span', 'n', acNames(e))); l1.appendChild(el('span', 'k k' + TYPES.indexOf(e.type), e.type));
       if (e.date !== t) l1.appendChild(el('span', 'k prev', '어제 시작'));
-      if (tn) l2.appendChild(el('span', 'no', tn));
+      if (tn) { var tns = el('span', 'no', tn); if (tnTip(tn)) tns.title = tnTip(tn); l2.appendChild(tns); }
       l2.appendChild(el('span', 'k ' + (status === '완료' ? 'okk' : status === '계획' ? 'plan' : 'st'), S.text));
-      var m = [metaText(e), noteText(e)].filter(Boolean).join(' · '); if (m) l2.appendChild(el('span', 'm', m));
+      var m = [metaText(e), noteText(e)].filter(Boolean).join(' · '); if (m) { var ms = el('span', 'm', m); ms.title = m; l2.appendChild(ms); }          /* 화면은 두 줄까지, 전체는 풍선 도움말 */
       body.appendChild(l1); body.appendChild(l2); r.appendChild(body);
       if (!READONLY && (status === '계획' || (status === '완료' && !e.result))) {
         var who = ' · ' + timeText(e) + ' ' + a.name + ' ' + e.type;          /* 화면 읽기 프로그램이 어느 시험의 단추인지 알 수 있게 */
@@ -5374,7 +5400,7 @@ Script.complete();
     var lc = el('td', 'rn'), tg = el('button', 'rr-open no-print'), opened = !!openRows[e.id]; lc.style.boxShadow = 'inset 4px 0 0 ' + a.color;
     tg.type = 'button'; tg.setAttribute('aria-expanded', String(opened)); tg.setAttribute('aria-label', '항목별 결과 · 이전 수행 이력 ' + (opened ? '접기' : '펼치기')); tg.title = '항목별 결과 · 이전 수행 이력';
     lc.appendChild(tg); lc.appendChild(document.createTextNode(sortieLabel(e))); tr.appendChild(lc);
-    tr.appendChild(el('td', 'tn', curTn[e.id] || '-'));
+    var tnc = el('td', 'tn', curTn[e.id] || '-'); if (tnTip(curTn[e.id])) tnc.title = tnTip(curTn[e.id]); tr.appendChild(tnc);
     var fnT = flightNoList(e).join(' / '); tr.appendChild(el('td', 'fn', fnT || '-'));
     tr.appendChild(el('td', 'dt', rdYear ? mdw(e.date) : kdw(e.date)));          /* 한 해만 보면 연도는 뺌 */
     tr.appendChild(el('td', '', timeText(e)));
@@ -5541,7 +5567,7 @@ Script.complete();
       mt.colSpan = hr.children.length; more.type = all.type = 'button';
       more.addEventListener('click', function () { view.rlim += ROUND_PAGE; renderRounds(); });
       all.addEventListener('click', function () { view.rlim = evs.length; renderRounds(); });
-      mt.appendChild(more); mt.appendChild(all); mr.appendChild(mt); tb.appendChild(mr);
+      var mb = el('div', 'more-in'); mb.appendChild(more); mb.appendChild(all); mt.appendChild(mb); mr.appendChild(mt); tb.appendChild(mr);          /* 넓은 표에서도 보이는 폭 왼쪽에 (가운데 · 화면 밖으로 가지 않게) */
     }
     var rows = tb.querySelectorAll('tr.rr'), nc = hr.children.length, full = [];          /* 보이는 회차가 모두 비어 있는 열(-)은 접음 : 추가 열(입력칸) · 첫 열 · 상태 열은 그대로.
                                                               표를 문서에 붙이기 전에 판단 (배치 없이 글만 읽고, 값이 나온 열은 더 보지 않음) */
@@ -5855,7 +5881,11 @@ Script.complete();
       if (!hid('_plan')) {                      /* 예정 회차 : 앞 2건 + '외 N건' (전체는 풍선 도움말 · 인쇄) : 회차가 많아도 표가 옆으로 끝없이 늘지 않게 */
         var pls = m.planned.map(sortieLabel), pc = el('td', 'meta pl');
         if (pls.length <= 2) pc.textContent = pls.length ? pls.join(', ') : '-';
-        else { pc.title = '예정 회차 ' + pls.length + '건: ' + pls.join(', '); pc.appendChild(el('span', 'pl-short', pls.slice(0, 2).join(', ') + ' 외 ' + (pls.length - 2) + '건')); pc.appendChild(el('span', 'pl-all', pls.join(', '))); }
+        else {          /* '외 N건' 단추 : 누르면 칸 안에 전부 펼침 (키보드로도), 다시 누르면 접음 */
+          pc.title = '예정 회차 ' + pls.length + '건: ' + pls.join(', '); pc.appendChild(el('span', 'pl-short', pls.slice(0, 2).join(', ') + ' '));
+          pc.appendChild(el('span', 'pl-all', pls.join(', ') + ' '));
+          var pb = el('button', 'pl-more no-print', '외 ' + (pls.length - 2) + '건'); pb.type = 'button'; pb.setAttribute('aria-expanded', 'false'); pb.dataset.n = pls.length - 2; pc.appendChild(pb);
+        }
         tr.appendChild(pc);
       }
       var act = el('td', 'meta ra no-print');
@@ -5875,7 +5905,7 @@ Script.complete();
       mt.colSpan = hr.children.length; more.type = all.type = 'button';
       more.addEventListener('click', function () { iLim += ITEM_PAGE; renderItems(); });
       all.addEventListener('click', function () { iLim = rows.length; renderItems(); });
-      mt.appendChild(more); mt.appendChild(all); mr.appendChild(mt); tb.appendChild(mr);
+      var mb = el('div', 'more-in'); mb.appendChild(more); mb.appendChild(all); mt.appendChild(mb); mr.appendChild(mt); tb.appendChild(mr);          /* 넓은 표에서도 보이는 폭 왼쪽에 (가운데 · 화면 밖으로 가지 않게) */
     }
     t.appendChild(tb);
     var nth = t.querySelector('th[data-col="no"]');          /* 고정 열 : 시험명이 항목번호 바로 오른쪽에 붙을 자리. 여기서 재면 배치를 한 번 하지만 그린 뒤 바뀌는 것이 없어 그 배치가 곧 화면 배치 (다음 프레임에 재도 빠르지 않았음) */
@@ -5885,6 +5915,8 @@ Script.complete();
   $('itemTable').addEventListener('click', function (e) {
     var h = up(e.target, 'th.sortable');
     if (h) { var c = h.dataset.col; view.iSort = { col: c, dir: view.iSort.col === c ? -view.iSort.dir : 1 }; renderItems(); return; }
+    var pm = up(e.target, 'button.pl-more');
+    if (pm) { var on = pm.parentNode.classList.toggle('open'); pm.setAttribute('aria-expanded', on); pm.textContent = on ? '접기' : '외 ' + pm.dataset.n + '건'; return; }
     var b = up(e.target, 'button[data-act]'), tr = b && up(b, 'tr[data-id]'); if (!tr) return;
     if (b.dataset.act === 'hist') openHistory(tr.dataset.id);
     else if (b.dataset.act === 'dup') duplicateItems([tr.dataset.id]);
@@ -6711,7 +6743,8 @@ Script.complete();
     fillSelect($('evBiz'), [['', 'AVS 소속 (' + (c ? bizName(c) : '미정') + ')']].concat(BIZ.map(function (b) { return [b[0], b[0] + ' ' + b[1]]; })), v);
   }
   $('evAc').addEventListener('change', function () { fillBizSel($('evBiz').value); });
-  function updTestNo() {
+  function updTestNo() { updTestNo0(); var b = $('evTestNo'); if (b.dataset.tip == null) b.dataset.tip = b.title; b.title = (tnTip(b.textContent) ? tnTip(b.textContent) + '\n\n' : '') + b.dataset.tip; }          /* '??' 번호면 까닭을 풍선 도움말 앞에 */
+  function updTestNo0() {
     var ev = editingId ? evById(editingId) : null, no = parseInt($('evNo').value, 10), status = ev && ev.result ? '완료' : $('evStatus').value;
     if (ev && ev.tno && !thawed) { $('evTestNo').textContent = ev.tno + ' (고정)'; return; }
     var tmp = { id: ev ? ev.id : '(새 일정)', ac: $('evAc').value, bz: $('evBiz').value || undefined, type: ev && ev.result ? kindOf(ev) : $('evType').value, status: status, date: $('evDate').value || '', start: tv('evStart'), no: no >= 1 ? no : 0, er: isOff(status) && $('evEr').checked };
@@ -7659,7 +7692,7 @@ Script.complete();
     var list = roundEvents(view.rs, roundCtx());
     if (!list.length) { notice('표에 보이는 시험회차가 없습니다. 기간 · 검색 · 상태를 바꿔 보세요.'); return; }
     var go = function () { printCards(list.slice().sort(function (a, b) { return (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')); })); };
-    if (list.length > 20) ask('시험카드 ' + list.length + '장을 인쇄합니다. 기간이나 검색으로 줄이지 않고 그대로 인쇄할까요?', go); else go();
+    if (list.length > 20) ask('시험카드 ' + list.length.toLocaleString('ko-KR') + '장을 인쇄합니다. 기간이나 검색으로 줄이지 않고 그대로 인쇄할까요?', go); else go();
   });
   $('cardBarClose').addEventListener('click', function () { document.body.classList.remove('card-preview'); $('cardBar').hidden = true; $('cardPrint').style.zoom = ''; });
   var titleBeforePrint = '', rptFoot = '';          /* rptFoot = 보고서의 쪽마다 찍는 문서 표시 */
@@ -9190,8 +9223,8 @@ Script.complete();
         });
       });
       var TITLES = { baseH: '기존 누적 비행시간(h): 이 프로그램을 쓰기 전까지의 누적', inspInt: '점검 주기(h): 비행시간 기준', inspAt: '마지막 점검을 한 시점의 누적 비행시간(h)' };
-      var numIn = function (key, cls, title) {
-        var i = el('input', cls); i.type = 'number'; i.min = '0'; i.step = '0.1'; i.title = TITLES[key]; i.placeholder = title; i.setAttribute('aria-label', a.name + ' ' + TITLES[key]);
+      var numIn = function (key, cls) {
+        var i = el('input', cls); i.type = 'number'; i.min = '0'; i.step = '0.1'; i.title = TITLES[key]; i.placeholder = 'h'; i.setAttribute('aria-label', a.name + ' ' + TITLES[key]);          /* 안내 글은 단위만 : 칸 이름은 머리줄 · 좁은 창은 칸 위 (잘리지 않게) */
         i.value = a[key] != null ? a[key] : '';
         i.addEventListener('change', function () {
           var v = numOrNull(i.value);
@@ -9210,14 +9243,14 @@ Script.complete();
         var v = cleanTail(tail.value); tail.value = v;
         mutate('', function () { var o = acById(id); if (v) o.tail = v; else delete o.tail; });
       });
-      var f0 = el('input', 'ac-fn0'); f0.type = 'number'; f0.min = '0'; f0.step = '1'; f0.value = a.fn0 != null ? a.fn0 : ''; f0.placeholder = '횟수';
+      var f0 = el('input', 'ac-fn0'); f0.type = 'number'; f0.min = '0'; f0.step = '1'; f0.value = a.fn0 != null ? a.fn0 : ''; f0.placeholder = '0';
       f0.title = '시작 이륙횟수: 이 프로그램을 쓰기 전까지 그 기체의 누적 이륙 횟수 (첫 비행이 이 값 + 1번)'; f0.setAttribute('aria-label', a.name + ' 시작 이륙횟수');
       f0.addEventListener('change', function () {
         var n = numOrNull(f0.value), v = n != null ? Math.floor(n) : 0; f0.value = v >= 1 ? v : '';
         mutate('', function () { var o = acById(id); if (v >= 1) o.fn0 = v; else delete o.fn0; });
       });
       nums.appendChild(fld('사업', bz)); nums.appendChild(fld('기체번호', tail)); nums.appendChild(fld('시작 이륙횟수', f0));
-      nums.appendChild(fld('기존 누적(h)', numIn('baseH', 'ac-base', '기존 누적'))); nums.appendChild(fld('점검 주기(h)', numIn('inspInt', 'ac-int', '점검 주기'))); nums.appendChild(fld('마지막 점검(h)', numIn('inspAt', 'ac-at', '직전 점검')));
+      nums.appendChild(fld('기존 누적(h)', numIn('baseH', 'ac-base'))); nums.appendChild(fld('점검 주기(h)', numIn('inspInt', 'ac-int'))); nums.appendChild(fld('마지막 점검(h)', numIn('inspAt', 'ac-at')));
       row.appendChild(color); row.appendChild(name); row.appendChild(nums); row.appendChild(del);
       box.appendChild(row);
     });
@@ -11722,7 +11755,7 @@ Script.complete();
         if (v || !ask || !sg.persist) return v;
         return sg.persist();
       }).then(function (v) {
-        if (keepWarn !== !v) { keepWarn = !v; renderStrip(); }          /* 위쪽 줄에 표시할 수 있게 (renderStrip 이 keepWarn 을 보면) */
+        if (keepWarn !== !v) { keepWarn = !v; if (!view.pNote) renderStrip(); }          /* 위쪽 줄에 표시할 수 있게 (안내를 끈 사람은 바뀔 것이 없으니 다시 그리지 않음) */
         if (keepWarn && !view.pNote && !quiet) toast('이 브라우저는 자료를 지울 수 있습니다 (시크릿 창 · 방문 기록 지우기 등). [백업 저장]으로 파일을 자주 남겨 두세요.', '다시 보지 않기', function () { view.pNote = 1; savePrefs(); });
       }, function () { });
     } catch (e) { }
